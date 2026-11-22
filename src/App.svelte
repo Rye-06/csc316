@@ -179,11 +179,12 @@
   <footer class="footer">
     <h2>Data and method</h2>
     <ul>
-      <li><strong>Carbonfact open LCA database</strong> (v1.1): CO₂e and water-scarcity per kg for spinning, weaving, knitting, dyeing, finishing and assembly. World averages, factory steps only.</li>
+      <li><strong>Carbonfact open LCA database</strong> (v1.1): CO₂e and water-scarcity per kg for spinning, weaving, knitting, dyeing, finishing and assembly. World averages, factory steps only, including the extra material lost between steps.</li>
       <li><strong>Norway post-consumer garments</strong> (Zenodo 20440761): {fmtInt(f.norway_garments)} garments from donation and waste streams; fibres, layers, trims, condition.</li>
       <li><strong>Swedish second-hand sorting</strong> (Zenodo 12518734): {fmtInt(f.sweden_items)} garments labelled at Wargön Innovation's sorting plant and where sorters sent them (Myrorna's shop data is left out).</li>
       <li><strong>Eurostat env_wasgen</strong>: EU27 textile waste (W076) by sector, {f.eu_years[0]}–{f.eu_years[1]}.</li>
-      <li><strong>The Fast Fashion Industry Dataset 2000–2023</strong> (Kaggle): garments produced and wears per garment (McKinsey), US textile waste (EPA), water per T-shirt (WWF).</li>
+      <li><strong>The Fast Fashion Industry Dataset 2000–2023</strong> (Kaggle): garments produced and wears per garment (McKinsey), US textile waste (EPA).</li>
+      <li><strong>Water Footprint Network</strong> (product gallery, from Mekonnen &amp; Hoekstra 2011): the global average water footprint of cotton fabric, 10,000 L per kg, applied to the {fmtInt(f.tshirt_weight_kg * 1000)} g T-shirt.</li>
     </ul>
     <p>Cleaning and calculations: <code>scripts/pipeline/build_data.py</code>. CSC316 project by Shaurya Sareen, Aaryan Patel and Kai Tano Bague.</p>
   </footer>

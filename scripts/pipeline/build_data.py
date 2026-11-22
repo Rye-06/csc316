@@ -10,6 +10,8 @@ Sources (see public/data/README.md for licences and links):
                 (zenodo_labels.csv, read from the zip's JSON annotations by fetch_sweden_labels.py).
   eurostat/     env_wasgen, textile wastes (W076), EU27_2020, tonnes.
   kaggle/       The Fast Fashion Industry Dataset 2000-2023 (harshinigande): sourced figures (McKinsey, EPA, WWF).
+Plus one published constant, not downloaded: the Water Footprint Network's global average water footprint of cotton
+fabric, 10,000 L per kg (product gallery, from Mekonnen & Hoekstra 2011).
 """
 import csv
 import json
@@ -35,7 +37,9 @@ def carbonfact():
     for proc in ["spinning", "weaving", "knitting", "dyeing", "finishing", "textile-assembly"]:
         with open(os.path.join(RAW, "carbonfact", "datasets", proc, "impact-scores.csv"), encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
-                rows[r["descriptor"]] = (float(r["GHG"]), float(r["WTU"]))
+                # kg of input needed per kg of output ("Input_required_kg"; knitting calls it "Input required (kg)")
+                need = next((v for k, v in r.items() if k and k.lower().startswith("input")), "")
+                rows[r["descriptor"]] = (float(r["GHG"]), float(r["WTU"]), float(need or 1))
     return rows
 
 
@@ -60,12 +64,23 @@ DYE = {  # each fibre family needs its own dye class; a blend goes through both 
 }
 
 
+def with_losses(steps):
+    """Carbonfact factors are per kg of each step's own output and leave material losses out; its README says to scale
+    each upstream step by the kg its later steps need ("Input required"). Walking back from 1 kg of the final product
+    gives every step's impact per kg of that product. [(step, (co2, water, need))] -> [(step, (co2, water))]"""
+    out, kg = [], 1.0
+    for step, (g, w, need) in reversed(steps):
+        out.append((step, (g * kg, w * kg)))
+        kg *= need
+    return out[::-1]
+
+
 def woven_fabric(mix):
     """Factory steps to make 1 kg of dyed woven fabric from a fibre mix {fibre: share}.
     Same chain for every fabric so only the fibre-dependent steps differ:
     spinning (share-weighted) -> sizing -> air-jet weaving -> desizing -> dyeing (one bath per fibre family with
-    >= 10% share) -> heat-setting (only if the fabric has synthetic fibre). Material losses are not applied."""
-    steps = [("spinning", tuple(sum(SPIN[f][i] * s for f, s in mix.items()) for i in (0, 1)))]
+    >= 10% share) -> heat-setting (only if the fabric has synthetic fibre), with material losses applied."""
+    steps = [("spinning", tuple(sum(SPIN[f][i] * s for f, s in mix.items()) for i in (0, 1, 2)))]
     steps.append(("sizing", cf("PREPARATION/SIZING/NATURAL_FIBERS#")))
     steps.append(("weaving", cf("WEAVING/AIR_JET#ANY?DTEX=150@")))
     steps.append(("desizing", cf("PREPARATION/DESIZING#")))
@@ -74,7 +89,7 @@ def woven_fabric(mix):
             steps.append(DYE[fibre])
     if mix.get("polyester", 0) + mix.get("elastane", 0) > 0:
         steps.append(("heat-setting", cf("FINISHING/HEAT_SETTING#")))
-    return steps
+    return with_losses(steps)
 
 
 FABRICS = [
@@ -122,25 +137,8 @@ for name, mix in FABRICS:
 blends = pd.DataFrame(blend_rows)
 steps_df = pd.DataFrame(step_rows)
 
-# Frame 3 uses the group's agreed figures from the updated Sketch 3 (% change vs 100% cotton, CO2 and water), not the
-# full-chain result above. 100% cotton keeps its Carbonfact totals; the other fabrics are scaled from it, and each
-# fabric's factory steps are scaled by the same factor so the tooltip breakdown still adds up to the total.
-SKETCH3_VS_COTTON = {  # fabric: (CO2 %, water-scarcity %)
-    "100% cotton": (0, 0),
-    "100% polyester": (-7, -12),
-    "65/35 poly-cotton": (31, 22),
-    "95/5 stretch cotton": (1, 1),
-}
-cot = blends.set_index("fabric").loc["100% cotton"]
-for name, (dc, dw) in SKETCH3_VS_COTTON.items():
-    i = blends.fabric == name
-    kc, kw = cot.co2_kg * (1 + dc / 100) / blends.loc[i, "co2_kg"].iloc[0], cot.water_m3 * (1 + dw / 100) / blends.loc[i, "water_m3"].iloc[0]
-    blends.loc[i, "co2_kg"] = round(cot.co2_kg * (1 + dc / 100), 3)
-    blends.loc[i, "water_m3"] = round(cot.water_m3 * (1 + dw / 100), 3)
-    j = steps_df.fabric == name
-    steps_df.loc[j, "co2_kg"] = (steps_df.loc[j, "co2_kg"] * kc).round(3)
-    steps_df.loc[j, "water_m3"] = (steps_df.loc[j, "water_m3"] * kw).round(3)
-
+# Frame 3 shows these full-chain results as they are. (They replaced the earlier hand-set Sketch 3 figures: polyester
+# -7% CO2 / -12% water, poly-cotton +31% / +22%, stretch cotton +1% / +1%, which the chain does not reproduce.)
 for base, col in (("100% cotton", "cotton"), ("100% polyester", "polyester")):
     b = blends.set_index("fabric").loc[base]
     blends[f"co2_vs_{col}_pct"] = ((blends.co2_kg / b.co2_kg - 1) * 100).round(1)
@@ -151,7 +149,7 @@ facts["norway_garments"] = len(NOR)
 facts["norway_with_fibre_label"] = int((NOR["fibres"].map(len) > 0).sum())
 facts["norway_blend_share"] = round(float((NOR["fibres"].map(len) > 1).sum() / (NOR["fibres"].map(len) > 0).sum()), 3)
 
-# Frame 2 draft: footprint of making a knitted T-shirt, by stage, per kg of garment
+# Frame 2 draft: footprint of making a knitted T-shirt, by stage, per kg of garment (material losses applied)
 TSHIRT_STEPS = lambda fibre: [
     ("spinning", SPIN.get(fibre) or cf("SPINNING/RING#ANIMAL_FIBERS/WOOL_WORSTED?DTEX=150@")),
     ("knitting", cf("KNITTING/CIRCULAR#ANY?DTEX=150@")),
@@ -161,7 +159,7 @@ TSHIRT_STEPS = lambda fibre: [
 ]
 stage_rows = []
 for fibre in ("cotton", "polyester", "wool"):
-    for step, (g, w) in TSHIRT_STEPS(fibre):
+    for step, (g, w) in with_losses(TSHIRT_STEPS(fibre)):
         stage_rows.append({"material": fibre, "stage": step, "co2_kg": round(g, 3), "water_m3": round(w, 3)})
 stages = pd.DataFrame(stage_rows)
 write("tshirt_stages.csv", stages)
@@ -174,6 +172,10 @@ tshirt_kg = float(NOR.loc[NOR["Product type (#)"] == 1, "Weight [gram]"].median(
 cotton_tshirt = stages[stages.material == "cotton"]
 facts["tshirt_weight_kg"] = round(tshirt_kg, 3)
 facts["tshirt_factory_co2_kg"] = round(float(cotton_tshirt.co2_kg.sum()) * tshirt_kg, 3)
+# Water for the same shirt: the Water Footprint Network's 10,000 L per kg of cotton fabric (mostly growing the cotton).
+# The WWF figure in the Kaggle file, 2,700 L for "a single t-shirt", gives no weight; at this rate it is a ~270 g shirt.
+WFN_COTTON_L_PER_KG = 10_000
+facts["tshirt_water_litres"] = round(WFN_COTTON_L_PER_KG * tshirt_kg)
 
 # Frame 7: condition of garments in the "textile waste, not for reuse" stream
 waste = NOR[NOR.Sorted_as == "T_waste"]
@@ -261,7 +263,6 @@ for name, (prefix, _) in SERIES.items():
                        "index": round(r.value / first * 100, 1), "source": r.source})
 write("growth.csv", pd.DataFrame(growth))
 pick = lambda m: float(kg.loc[kg.metric == m, "value"].iloc[0])
-facts["tshirt_water_litres"] = pick("Liters to produce one cotton t-shirt")
 facts["wears_2000"] = pick("Avg times garment worn before discard 2000")
 facts["wears_2022"] = pick("Avg times garment worn before discard 2022")
 
