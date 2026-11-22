@@ -3,8 +3,9 @@ The garment is the chart. A T-shirt silhouette is cut into N horizontal slices, 
 the share of the T-shirt's fixed footprint that a single wear carries. Changing N (slider, presets, or dragging along the
 per-wear curve) re-slices the shirt and updates the per-wear numbers, so "every extra wear makes each wear cheaper"
 is something you do rather than read.
-Numbers: factory CO2e of one cotton T-shirt (Carbonfact chain x median Norway T-shirt weight) and 2,700 L of water
-(WWF figure in the Kaggle dataset); average wears per garment in 2000 and 2022 (McKinsey, Kaggle dataset).
+Numbers: factory CO2e of one cotton T-shirt (Carbonfact chain with material losses x median Norway T-shirt weight) and its
+water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weight); average wears per garment in 2000 and
+2022 (McKinsey, Kaggle dataset).
 -->
 <script lang="ts">
   import { scaleLinear, scaleLog, scaleBand, line, range, pointer, type ScaleLinear } from "d3";

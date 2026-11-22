@@ -9,7 +9,7 @@ so the most effective thing a shopper can do is wear each piece longer.
 
 | Chapter | Storyboard frame | Status | Component |
 | --- | --- | --- | --- |
-| Hook | 1. One T-shirt, 2,700 L | done (hero) | `src/App.svelte` |
+| Hook | 1. One T-shirt, 1,400 L | done (hero) | `src/App.svelte` |
 | I. Making it | 2. Making the fabric | placeholder; draft in `drafts/` | `Placeholder` |
 | | 3. Blends are worse (Sketch 3) | **functional D3** | `src/lib/components/visuals/BlendDiverge.svelte` |
 | II. Buying more | 4. Growth since 2000 + EU waste moved home (Sketch 2) | **functional D3** | `.../GrowthLines.svelte` |

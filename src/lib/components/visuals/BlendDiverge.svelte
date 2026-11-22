@@ -1,7 +1,8 @@
 <!-- Sketch 3 / storyboard frame 3: blends vs pure fibres (diverging arrows + bars). Data: Carbonfact, 1 kg woven fabric.
 Top: one row per fabric, two panels (CO2, water scarcity). Arrow starts at the 100% cotton line; its AREA = % change
-(length and thickness both grow with the square root), red = worse, green = better, gray dot = about the same (within ±1%).
-A fabric within ±1% on both measures (95/5 stretch cotton) is named in the text, not charted. Figures follow the updated Sketch 3.
+(length and thickness both grow with the square root), red = worse, green = better, gray dot = about the same (within ±2%).
+A fabric within ±2% on both measures (95/5 stretch cotton) is named in the text, not charted. Figures are the pipeline's full
+factory chain with material losses.
 Right column: how common the fibre mix is in the Norway post-consumer data (circle area = garments counted).
 Bottom: absolute footprint per kg of fabric, one bar per fabric in the same colours; worse is also hatched.
 Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it down by factory step.
@@ -17,12 +18,12 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   let { data, steps }: Props = $props();
 
   const uid = $props.id();
-  const SAME = 1; // |% change| at or below this reads as "about the same"
+  const SAME = 2; // |% change| at or below this reads as "about the same": finer than world-average factors can resolve
   const bases = [
     { key: "cotton", fabric: "100% cotton" },
     { key: "polyester", fabric: "100% polyester" },
   ] as const;
-  const base: "cotton" | "polyester" = "cotton"; // Sketch 3 compares with 100% cotton only
+  const base: "cotton" | "polyester" = "cotton"; // the story compares with 100% cotton
 
   type Row = BlendRow & { co2_pct: number; water_pct: number };
   const rows: Row[] = $derived(data.map((d) => ({
@@ -209,8 +210,8 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   Bars:
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="url(#{uid}-hatch)" /></svg>worse than {baseline.fabric}
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar better" /></svg>better
-  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar base" /></svg>{baseline.fabric} (dashed line).
-  Water scarcity weights each litre by how scarce water is where it's used. Source: Carbonfact open LCA database (world average), % changes as agreed in Sketch 3;
+  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar base" /></svg>{baseline.fabric} (dashed line) or within ±{SAME}% of it.
+  Water scarcity weights each litre by how scarce water is where it's used. Source: Carbonfact open LCA database (world average), factory chain with material losses;
   Norway counts any cotton/polyester mix.
 </p>
 

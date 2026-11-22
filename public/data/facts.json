@@ -2,10 +2,11 @@
   "norway_garments": 16464,
   "norway_with_fibre_label": 12339,
   "norway_blend_share": 0.505,
-  "fabric_making_share_of_factory_co2": 0.987,
-  "sewing_share_of_factory_co2": 0.013,
+  "fabric_making_share_of_factory_co2": 0.989,
+  "sewing_share_of_factory_co2": 0.011,
   "tshirt_weight_kg": 0.14,
-  "tshirt_factory_co2_kg": 1.554,
+  "tshirt_factory_co2_kg": 1.913,
+  "tshirt_water_litres": 1400,
   "waste_garments_graded": 6333,
   "waste_wearable_share": 0.689,
   "waste_looks_new_share": 0.307,
@@ -28,7 +29,6 @@
   "eu_households_tonnes_last": 1240000,
   "eu_households_change": 1.067,
   "eu_factories_change": -0.831,
-  "tshirt_water_litres": 2700.0,
   "wears_2000": 15.0,
   "wears_2022": 7.0
 }
