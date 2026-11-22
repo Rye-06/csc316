@@ -210,6 +210,7 @@ write("recycling_funnel.csv", pd.DataFrame({
     "step": [s for s, _ in steps], "count": [int(m.sum()) for _, m in steps],
     "per100": [round(m.sum() / len(known) * 100, 1) for _, m in steps]}))
 facts["recyclable_share"] = round(float(steps[-1][1].mean()), 3)
+facts["recycling_funnel_garments"] = int(len(known))  # funnel denominator (fibre + layer count known)
 
 # ---------------------------------------------------------------- Sweden
 # "Where donations go" uses the sorting plant only: stations 1-2 are Wargön Innovation, which sorts donated textiles.

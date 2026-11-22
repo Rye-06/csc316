@@ -17,7 +17,7 @@ export interface Facts {
   fabric_making_share_of_factory_co2: number; sewing_share_of_factory_co2: number;
   norway_blend_share: number; norway_garments: number;
   waste_wearable_share: number; waste_looks_new_share: number; waste_price_tag_share: number; waste_garments_graded: number;
-  recyclable_share: number; sweden_export_share: number; sweden_items: number;
+  recyclable_share: number; recycling_funnel_garments: number; sweden_export_share: number; sweden_items: number;
   eu_households_change: number; eu_factories_change: number; eu_households_tonnes_last: number; eu_years: [number, number];
 }
 
