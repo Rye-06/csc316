@@ -123,7 +123,7 @@
       <VisCard frame={6} title="Is recycling the fix?">
         <Placeholder stat="{Math.round(f.recyclable_share * 100)} in 100" statLabel="garments are simple enough for fibre-to-fibre recycling"
           plan="A sieve funnel of 100 garments: single fibre → one layer → no zips, buttons or rivets → no sequins, membranes or big prints. Each sieve drops the garments that fail it."
-          source="Norway post-consumer garments, {fmtInt(f.norway_garments)} items (recycling_funnel.csv)" />
+          source="Norway post-consumer garments with known fibre and layer counts, {fmtInt(f.recycling_funnel_garments)} of {fmtInt(f.norway_garments)} items (recycling_funnel.csv)" />
       </VisCard>
 
       <VisCard frame={7} title="Thrown out, still wearable">
