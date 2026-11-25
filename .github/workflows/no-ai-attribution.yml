@@ -1,0 +1,33 @@
+name: No AI attribution
+
+# Fails a PR if its title, description or commit messages credit an AI assistant.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan PR text and commit messages
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pattern='claude|anthropic|generated with|noreply@anthropic'
+          fail=0
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -qiE "$pattern"; then
+            echo "::error::PR title or description mentions an AI assistant. Remove it."
+            fail=1
+          fi
+          if git log --format=%B "$BASE_SHA..$HEAD_SHA" | grep -qiE "$pattern"; then
+            echo "::error::A commit message mentions an AI assistant or lists one as co-author."
+            git log --format='%h %s' "$BASE_SHA..$HEAD_SHA"
+            fail=1
+          fi
+          exit $fail

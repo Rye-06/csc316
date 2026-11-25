@@ -24,10 +24,10 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   $effect.pre(() => { wears = facts.wears_2022; }); // start at today's average
 
   const presets = $derived([
-    { n: facts.wears_2022, label: `${facts.wears_2022} wears`, note: "today's average" },
-    { n: facts.wears_2000, label: `${facts.wears_2000} wears`, note: "average in 2000" },
-    { n: 52, label: "52 wears", note: "once a week for a year" },
-    { n: 100, label: "100 wears", note: "worn until it's worn out" },
+    { n: facts.wears_2022, label: `${facts.wears_2022} wears`, note: "today" },
+    { n: facts.wears_2000, label: `${facts.wears_2000} wears`, note: "2000 average" },
+    { n: 52, label: "52 wears", note: "weekly for a year" },
+    { n: 100, label: "100 wears", note: "worn out" },
   ]);
   const perCo2 = $derived(co2g / wears);
   const perWater = $derived(water / wears);
@@ -46,11 +46,11 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
 </script>
 
 <p class="headline">
-  One T-shirt, one footprint. The more you wear it, the less each wear costs.
+  Wear it more and each wear carries less.
 </p>
 <p class="sub">
-  Making one cotton T-shirt ({fmtInt(facts.tshirt_weight_kg * 1000)} g) costs about <strong>{fmtOne(facts.tshirt_factory_co2_kg)} kg CO₂e</strong>
-  in the factory and <strong>{fmtInt(water)} litres of water</strong> before you ever wear it. That cost is fixed; how many times you wear it is not.
+  One cotton T-shirt ({fmtInt(facts.tshirt_weight_kg * 1000)} g) takes about <strong class="c-co2">{fmtOne(facts.tshirt_factory_co2_kg)} kg CO₂e</strong>
+  and <strong class="c-water">{fmtInt(water)} litres of water</strong> to make. That cost is fixed.
 </p>
 
 <div class="stage">
@@ -65,26 +65,26 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
       </g>
       <path d={SHIRT} class="shirt-outline" />
     </svg>
-    <figcaption><span class="chip"></span> = one wear's share of the footprint</figcaption>
+    <figcaption><span class="chip"></span> = one wear's share</figcaption>
   </figure>
 
   <div class="numbers">
     <p class="wears"><strong>{wears}</strong> {wears === 1 ? "wear" : "wears"}</p>
     <dl>
-      <div><dt>Factory CO₂ per wear</dt><dd><strong>{perCo2 >= 100 ? fmtInt(perCo2) : fmtOne(perCo2)}</strong> g</dd></div>
-      <div><dt>Water per wear</dt><dd><strong>{perWater >= 100 ? fmtInt(perWater) : fmtOne(perWater)}</strong> L</dd></div>
+      <div><dt class="c-co2">Factory CO₂ per wear</dt><dd><strong class="c-co2">{perCo2 >= 100 ? fmtInt(perCo2) : fmtOne(perCo2)}</strong> g</dd></div>
+      <div><dt class="c-water">Water per wear</dt><dd><strong class="c-water">{perWater >= 100 ? fmtInt(perWater) : fmtOne(perWater)}</strong> L</dd></div>
     </dl>
     <p class="compare">
       {#if wears > facts.wears_2022}
-        Each wear carries <strong>{Math.round(vsToday * 100)}% less</strong> than at today's average of {facts.wears_2022} wears.
+        <strong>{Math.round(vsToday * 100)}% less</strong> per wear than today's average of {facts.wears_2022}.
       {:else if wears < facts.wears_2022}
-        Each wear carries <strong>{Math.round(-vsToday * 100)}% more</strong> than at today's average of {facts.wears_2022} wears.
+        <strong>{Math.round(-vsToday * 100)}% more</strong> per wear than today's average of {facts.wears_2022}.
       {:else}
-        This is today's average: a garment is worn {facts.wears_2022} times before it's thrown out (it was {facts.wears_2000} in 2000).
+        Today's average: {facts.wears_2022} wears per garment (it was {facts.wears_2000} in 2000).
       {/if}
     </p>
     <label class="slider">
-      <span>How many times will you wear it?</span>
+      <span>How many wears?</span>
       <input type="range" min="1" max={MAX} bind:value={wears} aria-valuetext="{wears} wears, {fmtInt(perCo2)} grams CO2 per wear" />
     </label>
     <div class="presets">
@@ -96,7 +96,7 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
 </div>
 
 <div class="curve">
-  <p class="curve-title">Factory CO₂ per wear (g) by number of wears. Drag along the curve.</p>
+  <p class="curve-title">Factory CO₂ per wear (g). Drag the curve.</p>
   <ChartFrame label="Curve of grams of CO2 per wear against number of wears; it falls steeply over the first 20 wears." aspect={0.24} height={undefined} margin={{ top: 16, right: 16, bottom: 28, left: 44 }}>
     {#snippet children({ width, height })}
       {@const x = scaleLinear().domain([1, MAX]).range([0, width])}
@@ -133,7 +133,7 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   .shirt-outline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
   .slice { fill: var(--bar); transition: y 350ms ease, height 350ms ease; }
   .slice.this { fill: var(--worse); }
-  figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  figcaption { font-size: 0.85rem; font-weight: 600; color: color-mix(in srgb, var(--worse) 70%, var(--ink)); margin-top: 6px; }
   .chip { display: inline-block; width: 18px; height: 8px; border-radius: 2px; background: var(--worse); vertical-align: 0; }
 
   .numbers { min-width: 0; }
@@ -157,7 +157,9 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   .presets button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
 
   .curve { margin-top: 18px; }
-  .curve-title { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .curve-title { margin: 0; font-size: 0.85rem; font-weight: 600; color: color-mix(in srgb, var(--series-2) 60%, var(--ink)); }
+  .c-co2 { color: color-mix(in srgb, var(--series-2) 60%, var(--ink)) !important; }
+  .c-water { color: color-mix(in srgb, var(--water) 65%, var(--ink)) !important; }
   .curve-line { fill: none; stroke: var(--muted); stroke-width: 2; }
   .ref { stroke: var(--faint); stroke-dasharray: 3 3; }
   .ref-label { font-size: 10px; fill: var(--faint); }
