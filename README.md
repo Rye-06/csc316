@@ -30,6 +30,11 @@ npm run build     # static site in dist/ (relative base, works on any static hos
 npm run check     # svelte-check / TypeScript
 ```
 
+## CI/CD
+
+- `.github/workflows/ci.yml`: on every PR and push to `main`, runs `npm ci`, `npm run check` and `npm run build`.
+- `.github/workflows/deploy.yml`: on push to `main`, builds and publishes `dist/` to GitHub Pages. One-time setup: repo Settings > Pages > Source = "GitHub Actions".
+
 ## Data pipeline
 
 ```
