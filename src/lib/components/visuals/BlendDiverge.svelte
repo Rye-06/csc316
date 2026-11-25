@@ -47,12 +47,12 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   const hoveredRow = $derived(rows.find((d) => d.fabric === hovered));
 
   const panels = [
-    { key: "co2_pct", title: "CO₂ change" },
-    { key: "water_pct", title: "Water-scarcity change" },
+    { key: "co2_pct", title: "CO₂", tint: "t-co2" },
+    { key: "water_pct", title: "Water scarcity", tint: "t-water" },
   ] as const;
   const bars = [
-    { key: "co2_kg", pct: "co2_pct", title: "CO₂ per kg of fabric", unit: "kg CO₂e", fmt: fmtOne },
-    { key: "water_m3", pct: "water_pct", title: "Water scarcity per kg of fabric", unit: "m³ world-eq", fmt: fmtTwo },
+    { key: "co2_kg", pct: "co2_pct", title: "CO₂ per kg", unit: "kg CO₂e", fmt: fmtOne, tint: "t-co2" },
+    { key: "water_m3", pct: "water_pct", title: "Water scarcity per kg", unit: "m³ world-eq", fmt: fmtTwo, tint: "t-water" },
   ] as const;
 
   const tone = (v: number) => (Math.abs(v) <= SAME ? "same" : v > 0 ? "worse" : "better");
@@ -76,25 +76,25 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 </script>
 
 <p class="headline">
-  Blending isn't a middle ground: <strong>{worst.fabric}</strong> emits <strong>{fmtPct(worst.co2_pct)} CO₂</strong>
-  and scores <strong>{fmtPct(worst.water_pct)} on water scarcity</strong> compared with {baseline.fabric}.
+  Blends are no middle ground. <strong>{worst.fabric}</strong> has <strong>{fmtPct(worst.co2_pct)} CO₂</strong>
+  and <strong>{fmtPct(worst.water_pct)} water scarcity</strong> versus {baseline.fabric}.
 </p>
 <p class="sub">
-  It goes through {dyeBaths(worst.fabric) === 2 ? "two dye baths" : `${dyeBaths(worst.fabric)} dye bath(s)`}, one for each fibre.
+  It uses {dyeBaths(worst.fabric) === 2 ? "two dye baths" : `${dyeBaths(worst.fabric)} dye bath(s)`}, one for each fibre.
   {#if similar.length}
     {similar.map((d) => d.fabric).join(" and ")}{similar.every((d) => dyeBaths(d.fabric) === 1) ? ", dyed once," : ""}
-    {similar.length > 1 ? "are" : "is"} within ±{SAME}% of {baseline.fabric}, so {similar.length > 1 ? "they're" : "it's"} left out of the charts.
+    {similar.length > 1 ? "are" : "is"} within ±{SAME}% of {baseline.fabric} and not charted.
   {/if}
-  Factory steps only (spinning to dyeing) for 1 kg of woven fabric.
+  Factory steps only (spinning to dyeing), per 1 kg of woven fabric.
 </p>
 
 <ul class="legend" aria-label="Legend">
-  <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(1, 7, 28, 1)} class="h-worse" /></svg>Worse than {baseline.fabric}</li>
+  <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(1, 7, 28, 1)} class="h-worse" /></svg>Worse</li>
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(29, 7, 28, -1)} class="h-better" /></svg>Better</li>
   {#if others.some((d) => tone(d.co2_pct) === "same" || tone(d.water_pct) === "same")}
-    <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="h-same" /></svg>About the same (within ±{SAME}%)</li>
+    <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="h-same" /></svg>Same (±{SAME}%)</li>
   {/if}
-  <li class="muted">Arrow area = % change</li>
+  <li class="muted">Bigger arrow = bigger change</li>
 </ul>
 
 <ChartFrame label="Diverging arrows: percent change in CO2 and water scarcity versus {baseline.fabric} for {others.map((d) => `${d.fabric} (CO2 ${fmtPct(d.co2_pct)}, water ${fmtPct(d.water_pct)})`).join('; ')}."
@@ -125,7 +125,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     {#each panels as p, pi (p.key)}
       {@const px = labelW + pi * (panelW + gap)}
       <g transform="translate({px},0)">
-        <text class="panel-title" x={zero} y="-36" text-anchor="middle">{narrow ? (pi ? "Water" : "CO₂") : p.title}</text>
+        <text class="panel-title {p.tint}" x={zero} y="-36" text-anchor="middle">{narrow ? (pi ? "Water" : "CO₂") : p.title}</text>
         <text class="axis-label" class:small={narrow} x={zero - 5} y="-16" text-anchor="end">← less</text>
         <text class="axis-label" class:small={narrow} x={zero + 5} y="-16">more →</text>
         <line class="zero" x1={zero} x2={zero} y1="-6" y2={height} />
@@ -152,12 +152,12 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
         {/each}
       </g>
     {/each}
-    <text class="axis-label" x={labelW + panelW / 2} y={height + 32} text-anchor="middle" style:display={narrow ? "none" : null}>0 = same as {baseline.fabric}</text>
-    <text class="axis-label" x={labelW + panelW * 1.5 + gap} y={height + 32} text-anchor="middle" style:display={narrow ? "none" : null}>0 = same as {baseline.fabric}</text>
+    <text class="axis-label" x={labelW + panelW / 2} y={height + 32} text-anchor="middle" style:display={narrow ? "none" : null}>0 = {baseline.fabric}</text>
+    <text class="axis-label" x={labelW + panelW * 1.5 + gap} y={height + 32} text-anchor="middle" style:display={narrow ? "none" : null}>0 = {baseline.fabric}</text>
 
     <g transform="translate({countX},0)">
-      <text class="panel-title" x={countW / 2} y="-36" text-anchor="middle">{narrow ? "Norway" : "Found in Norway"}</text>
-      <text class="axis-label" x={countW / 2} y="-16" text-anchor="middle">{narrow ? "garments" : "garments counted"}</text>
+      <text class="panel-title" x={countW / 2} y="-36" text-anchor="middle">{narrow ? "Norway" : "In Norway"}</text>
+      <text class="axis-label" x={countW / 2} y="-16" text-anchor="middle">garments</text>
       {#each others as d (d.fabric)}
         {@const cy = (row(d.fabric) ?? 0) + row.bandwidth() / 2 + shift}
         <g class="mark" class:dim={hovered && hovered !== d.fabric}>
@@ -172,7 +172,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 <div class="bars">
   {#each bars as b (b.key)}
     <figure>
-      <figcaption>{b.title} <span>({b.unit})</span></figcaption>
+      <figcaption class={b.tint}>{b.title} <span>({b.unit})</span></figcaption>
       <ChartFrame label="Bar chart of {b.title}: {shown.map((d) => `${d.fabric} ${b.fmt(d[b.key])} ${b.unit}`).join(', ')}." height={240} margin={{ top: 34, right: 8, bottom: 52, left: 44 }}>
         {#snippet children({ width, height })}
           {@const x = scaleBand<string>().domain(shown.map((d) => d.fabric)).range([0, width]).paddingInner(0.28).paddingOuter(0.1)}
@@ -207,12 +207,10 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   {/each}
 </div>
 <p class="note">
-  Bars:
-  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="url(#{uid}-hatch)" /></svg>worse than {baseline.fabric}
-  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar better" /></svg>better
-  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar base" /></svg>{baseline.fabric} (dashed line) or within ±{SAME}% of it.
-  Water scarcity weights each litre by how scarce water is where it's used. Source: Carbonfact open LCA database (world average), factory chain with material losses;
-  Norway counts any cotton/polyester mix.
+  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="url(#{uid}-hatch)" /></svg><span class="n-worse">Worse</span>
+  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar better" /></svg><span class="n-better">Better</span>
+  <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar base" /></svg>{baseline.fabric} (dashed line) or within ±{SAME}%.
+  Water scarcity counts each litre by local shortage. Source: Carbonfact, world average, with factory losses. Norway counts any cotton/polyester mix.
 </p>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -229,13 +227,13 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     {@const d = hoveredRow}
     <div class="tt-head">{d.fabric}</div>
     <div><strong>{fmtOne(d.co2_kg)}</strong> kg CO₂e per kg {#if d.fabric !== baseline.fabric}<span class="tt-dim">({fmtPct(d.co2_pct)})</span>{/if}</div>
-    <div><strong>{fmtTwo(d.water_m3)}</strong> m³ water-scarcity {#if d.fabric !== baseline.fabric}<span class="tt-dim">({fmtPct(d.water_pct)})</span>{/if}</div>
+    <div><strong>{fmtTwo(d.water_m3)}</strong> m³ water scarcity {#if d.fabric !== baseline.fabric}<span class="tt-dim">({fmtPct(d.water_pct)})</span>{/if}</div>
     <table class="tt-steps"><tbody>
       {#each stepsOf(d.fabric) as s (s.step)}
         <tr><td>{s.step}</td><td>{fmtOne(s.co2_kg)} kg</td></tr>
       {/each}
     </tbody></table>
-    <div class="tt-dim">{fmtInt(d.n_norway)} garments with this fibre mix in Norway</div>
+    <div class="tt-dim">{fmtInt(d.n_norway)} garments in Norway with this mix</div>
   {/if}
 </Tooltip>
 
@@ -255,6 +253,12 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 4px; padding: 0; font-size: 0.85rem; color: var(--muted); }
   .legend li { display: flex; align-items: center; gap: 6px; }
   .legend .muted { color: var(--faint); }
+  .legend li:nth-child(1) { color: color-mix(in srgb, var(--worse) 70%, var(--ink)); font-weight: 600; }
+  .legend li:nth-child(2) { color: color-mix(in srgb, var(--better) 70%, var(--ink)); font-weight: 600; }
+  .n-worse { color: color-mix(in srgb, var(--worse) 70%, var(--ink)); font-weight: 600; }
+  .n-better { color: color-mix(in srgb, var(--better) 70%, var(--ink)); font-weight: 600; }
+  .t-co2 { fill: color-mix(in srgb, var(--series-2) 60%, var(--ink)); color: color-mix(in srgb, var(--series-2) 60%, var(--ink)); }
+  .t-water { fill: color-mix(in srgb, var(--water) 65%, var(--ink)); color: color-mix(in srgb, var(--water) 65%, var(--ink)); }
 
   .band { fill: transparent; transition: fill 150ms; }
   .band.on { fill: var(--wash); }
@@ -279,6 +283,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   @media (min-width: 640px) { .bars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   figure { margin: 0; }
   figcaption { font-size: 13px; font-weight: 600; }
+  figcaption { font-size: 14px; }
   figcaption span { font-weight: 400; color: var(--muted); }
   .bar { fill: var(--bar); }
   .bar.base { fill: var(--faint); }
