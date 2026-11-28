@@ -133,39 +133,39 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   .shirt-outline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
   .slice { fill: var(--bar); transition: y 350ms ease, height 350ms ease; }
   .slice.this { fill: var(--worse); }
-  figcaption { font-size: 0.85rem; font-weight: 600; color: color-mix(in srgb, var(--worse) 70%, var(--ink)); margin-top: 6px; }
+  figcaption { font-size: var(--t-label); font-weight: 600; color: color-mix(in srgb, var(--worse) 70%, var(--ink)); margin-top: 6px; }
   .chip { display: inline-block; width: 18px; height: 8px; border-radius: 2px; background: var(--worse); vertical-align: 0; }
 
   .numbers { min-width: 0; }
-  .wears { margin: 0; font-size: 1rem; color: var(--muted); }
-  .wears strong { font-size: 2.6rem; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
+  .wears { margin: 0; font-size: var(--t-body); color: var(--muted); }
+  .wears strong { font-size: var(--t-display); color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
   dl { display: flex; gap: 28px; margin: 4px 0 8px; flex-wrap: wrap; }
-  dt { font-size: 0.8rem; color: var(--muted); }
-  dd { margin: 0; font-size: 1rem; color: var(--muted); }
-  dd strong { font-size: 2rem; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .compare { margin: 0 0 14px; font-size: 0.95rem; }
+  dt { font-size: var(--t-label); color: var(--muted); }
+  dd { margin: 0; font-size: var(--t-body); color: var(--muted); }
+  dd strong { font-size: var(--t-title); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .compare { margin: 0 0 14px; font-size: var(--t-body); }
 
-  .slider { display: grid; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+  .slider { display: grid; gap: 6px; font-size: var(--t-body); color: var(--muted); }
   .slider input { width: 100%; accent-color: var(--worse); }
   .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 12px; }
   .presets button {
     display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule);
-    background: var(--card); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer;
+    background: var(--card); color: var(--ink); font: inherit; font-size: var(--t-body); cursor: pointer;
   }
-  .presets button span { color: var(--muted); font-size: 0.75rem; }
+  .presets button span { color: var(--muted); font-size: var(--t-label); }
   .presets button.on { border-color: var(--worse); box-shadow: inset 0 0 0 1px var(--worse); }
   .presets button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
 
   .curve { margin-top: 18px; }
-  .curve-title { margin: 0; font-size: 0.85rem; font-weight: 600; color: color-mix(in srgb, var(--series-2) 60%, var(--ink)); }
+  .curve-title { margin: 0; font-size: var(--t-label); font-weight: 600; color: color-mix(in srgb, var(--series-2) 60%, var(--ink)); }
   .c-co2 { color: color-mix(in srgb, var(--series-2) 60%, var(--ink)) !important; }
   .c-water { color: color-mix(in srgb, var(--water) 65%, var(--ink)) !important; }
   .curve-line { fill: none; stroke: var(--muted); stroke-width: 2; }
   .ref { stroke: var(--faint); stroke-dasharray: 3 3; }
-  .ref-label { font-size: 10px; fill: var(--faint); }
+  .ref-label { fill: var(--faint); }
   .now-line { stroke: var(--worse); stroke-width: 1; opacity: 0.4; }
   .now { fill: var(--worse); stroke: var(--card); stroke-width: 2; }
-  .now-label { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .now-label { font-weight: 600; font-variant-numeric: tabular-nums; }
   .hit { fill: transparent; cursor: ew-resize; touch-action: none; }
 
   @media (prefers-reduced-motion: reduce) { .slice { transition: none; } }

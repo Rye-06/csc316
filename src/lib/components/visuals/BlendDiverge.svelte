@@ -126,8 +126,8 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
       {@const px = labelW + pi * (panelW + gap)}
       <g transform="translate({px},0)">
         <text class="panel-title {p.tint}" x={zero} y="-36" text-anchor="middle">{narrow ? (pi ? "Water" : "CO₂") : p.title}</text>
-        <text class="axis-label" class:small={narrow} x={zero - 5} y="-16" text-anchor="end">← less</text>
-        <text class="axis-label" class:small={narrow} x={zero + 5} y="-16">more →</text>
+        <text class="axis-label" x={zero - 5} y="-16" text-anchor="end">← less</text>
+        <text class="axis-label" x={zero + 5} y="-16">more →</text>
         <line class="zero" x1={zero} x2={zero} y1="-6" y2={height} />
 
         {#each others as d (d.fabric)}
@@ -250,7 +250,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 </details>
 
 <style>
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 4px; padding: 0; font-size: 0.85rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 4px; padding: 0; font-size: var(--t-label); color: var(--muted); }
   .legend li { display: flex; align-items: center; gap: 6px; }
   .legend .muted { color: var(--faint); }
   .legend li:nth-child(1) { color: color-mix(in srgb, var(--worse) 70%, var(--ink)); font-weight: 600; }
@@ -262,9 +262,8 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 
   .band { fill: transparent; transition: fill 150ms; }
   .band.on { fill: var(--wash); }
-  .fabric { font-size: 13px; font-weight: 600; pointer-events: none; }
-  .panel-title { font-size: 13px; font-weight: 600; }
-  .small { font-size: 10px; }
+  .fabric { font-weight: 600; pointer-events: none; }
+  .panel-title { font-weight: 600; }
   .zero { stroke: var(--muted); stroke-width: 1.5; }
   .axis { stroke: var(--axis); }
 
@@ -276,14 +275,13 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .h-worse { fill: var(--worse); stroke: var(--worse); }
   .h-better { fill: var(--better); stroke: var(--better); }
   .h-same { fill: var(--same); stroke: var(--card); stroke-width: 2; }
-  .val { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .val { font-weight: 600; font-variant-numeric: tabular-nums; }
   .count { fill: var(--bar); stroke: var(--card); stroke-width: 2; }
 
   .bars { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 24px; margin-top: 20px; }
   @media (min-width: 640px) { .bars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   figure { margin: 0; }
-  figcaption { font-size: 13px; font-weight: 600; }
-  figcaption { font-size: 14px; }
+  figcaption { font-size: var(--t-label); font-weight: 600; }
   figcaption span { font-weight: 400; color: var(--muted); }
   .bar { fill: var(--bar); }
   .bar.base { fill: var(--faint); }
@@ -294,10 +292,10 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .hatch-bg { fill: var(--worse); }
   .hatch-line { stroke: var(--card); stroke-width: 2; opacity: 0.55; }
   .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
-  .pct { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .pct { fill: var(--muted); font-variant-numeric: tabular-nums; }
 
   .swatch { vertical-align: -2px; margin: 0 4px 0 6px; }
-  .tt-head { font-weight: 700; margin-bottom: 4px; }
+  .tt-head { font-weight: 600; margin-bottom: 4px; }
   .tt-dim { opacity: 0.75; }
   .tt-steps { border-collapse: collapse; margin: 4px 0; width: 100%; }
   .tt-steps td { padding: 0 0 0 0; opacity: 0.85; }

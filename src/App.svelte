@@ -9,6 +9,7 @@
   import BlendDiverge from "./lib/components/visuals/BlendDiverge.svelte";
   import GrowthLines from "./lib/components/visuals/GrowthLines.svelte";
   import WearItLonger from "./lib/components/visuals/WearItLonger.svelte";
+  import WasteBin from "./lib/components/visuals/WasteBin.svelte";
   import { fmtInt, fmtOne, fmtShare } from "./lib/utils/format";
 
   const dataset = loadDataset();
@@ -21,6 +22,7 @@
   ];
   let active = $state("");
   let progress = $state(0);
+  let binFull = $state(false); // frame 7's title gives the answer away, so it stays blurred until the bin is full
   onMount(() => {
     const onScroll = () => {
       const h = document.documentElement;
@@ -71,7 +73,7 @@
     <section id="making" class="chapter c1">
       <header class="chapter-head">
         <p class="num">I · Making it</p>
-        <h2>The footprint is set before you buy it</h2>
+        <h2><span>The footprint is set before you buy it</span></h2>
         <p>
           Spinning, knitting or weaving, and dyeing cause most factory carbon. Sewing is a small part. The fibre label matters too.
         </p>
@@ -91,7 +93,7 @@
     <section id="scale" class="chapter c2">
       <header class="chapter-head">
         <p class="num">II · Buying more</p>
-        <h2>We buy more and wear it less</h2>
+        <h2><span>We buy more and wear it less</span></h2>
         <p>
           We make more garments every year and throw each one away sooner. In Europe, the waste has moved into our homes.
         </p>
@@ -104,7 +106,7 @@
     <section id="after" class="chapter c3">
       <header class="chapter-head">
         <p class="num">III · After you</p>
-        <h2>Donating and recycling help less than you think</h2>
+        <h2><span>Donating and recycling help less than you think</span></h2>
         <p>
           Donating feels like a second life. Recycling feels like a fix. Sorting data from Sweden and Norway shows otherwise.
         </p>
@@ -122,17 +124,15 @@
           source="Norway post-consumer garments with known fibre and layer counts, {fmtInt(f.recycling_funnel_garments)} of {fmtInt(f.norway_garments)} items (recycling_funnel.csv)" />
       </VisCard>
 
-      <VisCard frame={7} title="{fmtShare(f.waste_wearable_share)} of thrown-out clothes were still wearable">
-        <Placeholder stat={fmtShare(f.waste_wearable_share)} statLabel="of garments in Norway's textile-waste bins were still wearable. {fmtShare(f.waste_looks_new_share)} looked new."
-          plan="A bin filled with 100 garment icons coloured by condition, from beyond repair to looks new; about 1 in {Math.round(1 / f.waste_price_tag_share)} still had its price tag on."
-          source="Norway post-consumer garments, {fmtInt(f.waste_garments_graded)} graded waste items (waste_condition.csv)" />
+      <VisCard frame={7} title="Thrown out, still wearable" blurTitle={!binFull}>
+        <WasteBin icons={data.wasteIcons} condition={data.wasteCondition} facts={f} bind:done={binFull} />
       </VisCard>
     </section>
 
     <section id="act" class="chapter c4">
       <header class="chapter-head">
         <p class="num">IV · What you can do</p>
-        <h2>Wear what you own for longer</h2>
+        <h2><span>Wear what you own for longer</span></h2>
         <p>
           Much of the footprint is fixed before purchase, and most thrown-out clothes are still wearable. So the best move is the simplest: wear what you have, for longer.
         </p>
@@ -175,7 +175,7 @@
     <h2>Where the numbers come from</h2>
     <ul>
       <li><strong>Carbonfact open LCA database</strong> (v1.1): CO₂e and water-scarcity per kg for spinning, weaving, knitting, dyeing, finishing and assembly. World averages, factory steps only, including the extra material lost between steps.</li>
-      <li><strong>Norway post-consumer garments</strong> (Zenodo 20440761): {fmtInt(f.norway_garments)} garments from donation and waste streams; fibres, layers, trims, condition.</li>
+      <li><strong>Norway post-consumer garments</strong> (Zenodo 20440761): {fmtInt(f.norway_garments)} garments from donation and waste streams; fibres, layers, trims, condition, price tags.</li>
       <li><strong>Swedish second-hand sorting</strong> (Zenodo 12518734): {fmtInt(f.sweden_items)} garments labelled at Wargön Innovation's sorting plant and where sorters sent them (Myrorna's shop data is left out).</li>
       <li><strong>Eurostat env_wasgen</strong>: EU27 textile waste (W076) by sector, {f.eu_years[0]}–{f.eu_years[1]}.</li>
       <li><strong>The Fast Fashion Industry Dataset 2000–2023</strong> (Kaggle): garments produced and wears per garment (McKinsey), US textile waste (EPA).</li>
@@ -192,14 +192,14 @@
     position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 10px 20px;
     background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule);
   }
-  .brand { font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: 0.95rem; }
+  .brand { font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: var(--t-body); }
   .topnav ol { display: flex; gap: 4px; list-style: none; margin: 0 0 0 auto; padding: 0; overflow-x: auto; }
-  .topnav ol a { display: block; padding: 4px 10px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 0.82rem; white-space: nowrap; }
-  .topnav ol a span { color: var(--faint); font-weight: 700; margin-right: 2px; }
+  .topnav ol a { display: block; padding: 4px 10px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: var(--t-label); white-space: nowrap; }
+  .topnav ol a span { color: var(--faint); margin-right: 2px; }
   .topnav ol a.on { background: var(--ink); color: var(--bg); }
   .topnav ol a.on span { color: inherit; }
   .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--worse); transform-origin: 0 50%; }
-  @media (max-width: 720px) { .brand { display: none; } .topnav ol { margin-left: 0; } .topnav ol a { font-size: 0.78rem; padding: 4px 8px; } }
+  @media (max-width: 720px) { .brand { display: none; } .topnav ol { margin-left: 0; } .topnav ol a { padding: 4px 8px; } }
 
   .loading { max-width: 960px; margin: 80px auto; padding: 0 20px; color: var(--muted); }
   .error { color: var(--worse); }
@@ -209,11 +209,11 @@
     display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; scroll-margin-top: 60px;
   }
   @media (min-width: 780px) { .hero { grid-template-columns: minmax(0, 3fr) minmax(200px, 2fr); } }
-  .eyebrow { margin: 0 0 12px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acc-4); font-weight: 700; }
-  h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 4.4rem); line-height: 1.02; letter-spacing: -0.02em; }
+  .eyebrow { margin: 0 0 12px; font-size: var(--t-label); color: var(--acc-4); font-weight: 600; }
+  h1 { margin: 0; font-weight: 600; font-size: clamp(2.4rem, 7vw, 4.4rem); line-height: 1.02; letter-spacing: -0.02em; }
   h1 span { color: var(--acc-1); background: linear-gradient(var(--hl-water), var(--hl-water)) 0 88% / 100% 0.32em no-repeat; padding: 0 0.08em; }
-  .lede { max-width: 56ch; font-size: 1.1rem; color: var(--muted); margin: 20px 0 24px; }
-  .cue { display: inline-block; color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--worse); padding-bottom: 2px; }
+  .lede { max-width: 56ch; font-size: var(--t-body); color: var(--muted); margin: 20px 0 24px; }
+  .cue { display: inline-block; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--worse); padding-bottom: 2px; }
   .hero-shirt { width: min(100%, 300px); justify-self: center; }
   .hero-shirt path:first-child { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
   .hero-shirt .drop { fill: var(--water); animation: drip 3s ease-in-out infinite; transform-origin: 100px 130px; }
@@ -226,9 +226,11 @@
   .c3 { --acc: var(--acc-3); }
   .c4 { --acc: var(--acc-4); }
   .chapter-head { max-width: 680px; margin: 24px 0 28px; }
-  .chapter-head .num { margin: 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--acc); font-weight: 700; }
-  .chapter-head h2 { margin: 4px 0 10px; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; letter-spacing: -0.01em; width: fit-content; max-width: 100%; background: linear-gradient(color-mix(in srgb, var(--acc) 22%, transparent), color-mix(in srgb, var(--acc) 22%, transparent)) 0 92% / 100% 0.3em no-repeat; }
-  .chapter-head p:last-child { margin: 0; color: var(--muted); font-size: 1.05rem; }
+  .chapter-head .num { margin: 0; font-size: var(--t-label); color: var(--acc); font-weight: 600; }
+  .chapter-head h2 { margin: 4px 0 10px; font-weight: 600; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; letter-spacing: -0.01em; }
+  /* the highlight is on the words (an inline span), so a heading that wraps gets one under each line, only as long as the text */
+  .chapter-head h2 span { background: linear-gradient(color-mix(in srgb, var(--acc) 22%, transparent), color-mix(in srgb, var(--acc) 22%, transparent)) 0 85% / 100% 0.3em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .chapter-head p:last-child { margin: 0; color: var(--muted); font-size: var(--t-body); }
 
   .sowhat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 28px; }
   @media (min-width: 720px) { .sowhat { grid-template-columns: minmax(220px, 2fr) minmax(0, 3fr); } }
@@ -237,27 +239,27 @@
     max-width: 300px; justify-self: center; width: 100%; transform: rotate(-1.5deg);
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
   }
-  .r-title { margin: 0 0 12px; text-align: center; font-weight: 700; border-bottom: 1px dashed var(--rule); padding-bottom: 10px; }
+  .r-title { margin: 0 0 12px; text-align: center; font-weight: 600; border-bottom: 1px dashed var(--rule); padding-bottom: 10px; }
   .receipt dl { margin: 0; }
   .receipt dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
   .receipt dt { color: var(--muted); }
-  .receipt dd { margin: 0; font-weight: 700; color: var(--acc-1); }
-  .paid { margin: 16px 0 0; text-align: center; color: var(--worse); font-weight: 800; font-size: 1.6rem; letter-spacing: 0.15em; border-top: 1px dashed var(--rule); padding-top: 12px; }
-  .paid span { display: block; font-size: 0.75rem; letter-spacing: 0; font-weight: 600; }
+  .receipt dd { margin: 0; font-weight: 600; color: var(--acc-1); }
+  .paid { margin: 16px 0 0; text-align: center; color: var(--worse); font-weight: 600; font-size: var(--t-title); letter-spacing: 0.15em; border-top: 1px dashed var(--rule); padding-top: 12px; }
+  .paid span { display: block; font-size: var(--t-body); letter-spacing: 0; font-weight: 400; }
   .sowhat-text p { margin: 0 0 12px; }
   .sowhat-text strong { color: var(--acc-4); }
-  .sowhat-text .so { font-size: 1.15rem; font-weight: 700; color: var(--ink); border-left: 3px solid var(--worse); padding-left: 12px; }
+  .sowhat-text .so { font-size: var(--t-title); font-weight: 600; color: var(--ink); border-left: 3px solid var(--worse); padding-left: 12px; }
 
   .checklist { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; }
-  .checklist h3 { margin: 0 0 12px; color: var(--acc-3); }
+  .checklist h3 { margin: 0 0 12px; font-size: var(--t-title); font-weight: 600; color: var(--acc-3); }
   .checklist li strong { color: var(--acc-3); }
   .checklist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .checklist li { display: flex; gap: 12px; align-items: baseline; }
-  .checklist li span { color: var(--better); font-weight: 800; }
+  .checklist li span { color: var(--better); font-weight: 600; }
 
-  .footer { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.88rem; }
-  .footer h2 { font-size: 1rem; color: var(--acc-1); }
+  .footer { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; border-top: 1px solid var(--rule); color: var(--muted); font-size: var(--t-label); }
+  .footer h2 { font-size: var(--t-body); font-weight: 600; color: var(--acc-1); }
   .footer ul { padding-left: 18px; }
   .footer li { margin-bottom: 6px; }
-  code { font-size: 0.85em; }
+  code { font-size: 1em; }
 </style>

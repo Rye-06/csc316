@@ -11,6 +11,7 @@
   "waste_wearable_share": 0.689,
   "waste_looks_new_share": 0.307,
   "waste_price_tag_share": 0.0074,
+  "waste_price_tag_grade": 5,
   "recyclable_share": 0.216,
   "recycling_funnel_garments": 14000,
   "sweden_items": 24572,
