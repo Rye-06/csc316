@@ -21,10 +21,10 @@
     background: repeating-linear-gradient(135deg, transparent 0 14px, var(--wash) 14px 15px);
   }
   @media (min-width: 640px) { .ph { grid-template-columns: minmax(160px, 2fr) minmax(0, 3fr); } }
-  .stat strong { display: block; font-size: clamp(2.6rem, 8vw, 3.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
-  .stat span { display: block; margin-top: 6px; color: var(--muted); font-size: 0.95rem; }
-  .tag { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  .stat strong { display: block; font-size: var(--t-display); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 6px; color: var(--muted); font-size: var(--t-body); }
+  .tag { display: inline-block; font-size: var(--t-label); color: var(--muted);
     border: 1px solid var(--rule); border-radius: 999px; padding: 2px 8px; background: var(--card); }
-  .plan p { margin: 8px 0 0; font-size: 0.9rem; color: var(--muted); }
-  .plan .src { font-size: 0.78rem; color: var(--faint); }
+  .plan p { margin: 8px 0 0; font-size: var(--t-body); color: var(--muted); }
+  .plan .src { font-size: var(--t-label); color: var(--faint); }
 </style>

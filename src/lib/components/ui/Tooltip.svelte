@@ -20,7 +20,7 @@
 <style>
   .tip {
     position: fixed; pointer-events: none; z-index: 10; background: var(--tip-bg); color: var(--tip-ink);
-    padding: 8px 10px; border-radius: 6px; font-size: 12px; line-height: 1.45; max-width: 260px;
+    padding: 8px 10px; border-radius: 6px; font-size: var(--t-label); line-height: 1.45; max-width: 260px;
     transition: opacity 120ms ease; font-variant-numeric: tabular-nums;
   }
 </style>

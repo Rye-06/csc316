@@ -244,7 +244,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
 </details>
 
 <style>
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 8px; padding: 0; font-size: 0.85rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 8px; padding: 0; font-size: var(--t-label); color: var(--muted); }
   .legend li { display: flex; align-items: center; gap: 6px; cursor: default; transition: opacity 150ms; }
   .legend li.dim { opacity: 0.4; }
   .legend .base line { stroke: var(--faint); stroke-width: 1.5; }
@@ -254,7 +254,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
 
   .axis { stroke: var(--axis); }
   .baseline { stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 5 4; }
-  .base-label { fill: var(--faint); font-size: 11px; }
+  .base-label { fill: var(--faint); }
   .crosshair { stroke: var(--faint); stroke-width: 1; }
 
   .series { transition: opacity 150ms; }
@@ -266,29 +266,29 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   .leader.shown { opacity: 1; }
   .end { opacity: 0; transition: opacity 400ms 1s; }
   .end.shown { opacity: 1; }
-  .end-name { font-size: 12px; font-weight: 700; }
-  .end-val { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .end-name { font-weight: 600; }
+  .end-val { fill: var(--muted); font-variant-numeric: tabular-nums; }
   .hit { fill: transparent; cursor: crosshair; outline: none; }
   .hit:focus-visible { stroke: var(--faint); stroke-dasharray: 2 2; }
 
   .inset { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 12px 8px; background: var(--wash); }
-  .inset-title { margin: 0; font-weight: 700; font-size: 0.95rem; padding-left: 8px; border-left: 3px solid var(--accent, var(--series-2)); }
+  .inset-title { margin: 0; font-weight: 600; font-size: var(--t-body); padding-left: 8px; border-left: 3px solid var(--accent, var(--series-2)); }
   .hh-t { color: var(--ink); }
-  .inset-sub { margin: 4px 0 8px; font-size: 0.82rem; color: var(--muted); }
-  .inset-note { margin: 4px 0 0; font-size: 0.72rem; color: var(--faint); }
+  .inset-sub { margin: 4px 0 8px; font-size: var(--t-label); color: var(--muted); }
+  .inset-note { margin: 4px 0 0; font-size: var(--t-label); color: var(--faint); }
   .eu-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
   .eu-gap { stroke-width: 1.5; stroke-dasharray: 3 3; }
   .hh { stroke: var(--ink); fill: var(--ink); }
   .fac { stroke: var(--faint); fill: var(--faint); }
   .eu-line.hh, .eu-line.fac, .eu-gap.hh, .eu-gap.fac { fill: none; }
   .eu-dot { stroke: var(--card); stroke-width: 1.5; pointer-events: none; transition: r 120ms; }
-  .eu-end { font-size: 11px; font-weight: 600; stroke: none; }
+  .eu-end { font-weight: 600; stroke: none; }
   .eu-end.hh { fill: var(--ink); }
   .eu-end.fac { fill: var(--muted); }
-  .eu-end-val { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .eu-end-val { fill: var(--muted); font-variant-numeric: tabular-nums; }
   .em-hit { fill: transparent; }
 
-  .tt-head { font-weight: 700; margin-bottom: 4px; }
+  .tt-head { font-weight: 600; margin-bottom: 4px; }
   .tt-row { display: flex; align-items: center; gap: 6px; }
   .tt-row.none { opacity: 0.6; }
   .tt-row .key { width: 12px; height: 2.5px; border-radius: 2px; flex: none; }

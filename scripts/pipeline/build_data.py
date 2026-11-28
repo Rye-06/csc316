@@ -182,14 +182,44 @@ waste = NOR[NOR.Sorted_as == "T_waste"]
 grade = waste["Degree-of-wear (Condition scale, 1-5)"].dropna().astype(int)
 labels = {1: "Beyond repair", 2: "Unusable but repairable", 3: "Noticeable wear", 4: "Minor signs of use", 5: "Looks new"}
 cond = grade.value_counts().sort_index()
+tag = waste["Price Tag (0,1)"].dropna()
+# condition of the garments that still had their price tag on; every one of them was graded, so the column sums to all
+tagged = waste[waste["Price Tag (0,1)"] == 1]["Degree-of-wear (Condition scale, 1-5)"].dropna().astype(int)
+assert len(tagged) == int(tag.sum())
 write("waste_condition.csv", pd.DataFrame({
     "grade": cond.index, "label": [labels[g] for g in cond.index], "count": cond.values,
-    "per100": (cond.values / cond.sum() * 100).round(1), "wearable": [g >= 4 for g in cond.index]}))
-tag = waste["Price Tag (0,1)"].dropna()
+    "per100": (cond.values / cond.sum() * 100).round(1), "wearable": [g >= 4 for g in cond.index],
+    "price_tag": tagged.value_counts().reindex(cond.index, fill_value=0).values}))
 facts["waste_garments_graded"] = int(cond.sum())
 facts["waste_wearable_share"] = round(float((grade >= 4).mean()), 3)
 facts["waste_looks_new_share"] = round(float((grade == 5).mean()), 3)
 facts["waste_price_tag_share"] = round(float(tag.mean()), 4)
+
+
+def largest_remainder(counts, total):
+    """Whole numbers proportional to `counts` (a Series) that add up to exactly `total`."""
+    exact = counts / counts.sum() * total
+    out = exact.astype(int)
+    out[(exact - out).sort_values(ascending=False).index[: total - out.sum()]] += 1
+    return out
+
+
+# Frame 7 icons: the same stream as n_icons garments, by condition and garment type (Product type codes from the dataset
+# README). n_icons is as many garments as it takes for one of them to carry a price tag (1 / tag rate), so the bin's
+# single tagged garment shows the true rate.
+n_icons = round(1 / float(tag.mean()))
+GARMENT = {1: "tee", 2: "tee", 3: "tee", 4: "tee", 26: "sweater", 7: "jacket", 10: "jacket", 11: "jacket", 13: "jacket",
+           5: "trousers", 6: "trousers", 8: "dress", 9: "dress"}  # everything else (hats, gloves, baby clothes, ...) = other
+graded = waste.loc[grade.index]
+kind = pd.to_numeric(graded["Product type (#)"], errors="coerce").map(GARMENT).fillna("other")
+per_grade = largest_remainder(cond, n_icons)
+icons = []
+for g, n in per_grade.items():
+    for k, c in largest_remainder(kind[grade == g].value_counts(), int(n)).items():
+        if c:
+            icons.append({"grade": g, "garment": k, "count": int(c)})
+write("waste_icons.csv", pd.DataFrame(icons))
+facts["waste_price_tag_grade"] = int(tagged.mode().iloc[0])  # the condition most price-tagged garments were in
 
 # Frame 6: how many garments are simple enough for fibre-to-fibre recycling (sequential filters)
 num = lambda c: pd.to_numeric(NOR[c], errors="coerce").fillna(0)
