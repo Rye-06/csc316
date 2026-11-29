@@ -1,5 +1,5 @@
-<!-- Sketch 2 + storyboard frame 4: growth since 2000 (lines). Data: Kaggle "Fast Fashion Industry 2000-2023"
-(McKinsey garments and wears, EPA US textile waste) and Eurostat env_wasgen (EU textile waste by sector).
+<!-- Sketch 2 + storyboard frame 4: growth since 2000 (lines). Data: Ellen MacArthur Foundation 2017 (garments
+sold, wears per garment), EPA (US textile waste, short tons) and Eurostat env_wasgen (EU textile waste by sector).
 Main: x = year, y = growth index (first year = 100); one line per measure, dot = year with a real figure (series
 have different years), dashed baseline at 100. Side panel: EU textile waste from households vs textile factories in
 million tonnes, so households overtaking factories shows as a real crossing; a dashed segment bridges years Eurostat did
@@ -8,7 +8,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
 -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { scaleLinear, line, curveMonotoneX, extent, max, pointer, group } from "d3";
+  import { scaleLinear, line, extent, max, pointer, group } from "d3";
   import ChartFrame from "../ui/ChartFrame.svelte";
   import Tooltip from "../ui/Tooltip.svelte";
   import { fmtInt, fmtNum, fmtOne, fmtPct } from "../../utils/format";
@@ -18,9 +18,9 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   let { data, eu }: Props = $props();
 
   const series = [
-    { key: "Garments produced", label: "Clothes made", color: "var(--series-1)" },
-    { key: "US textile waste", label: "US textile waste", color: "var(--series-2)" },
-    { key: "Wears per garment", label: "Wears per garment", color: "var(--series-3)" },
+    { key: "Garments sold", label: "Clothes sold (world)", color: "var(--series-1)" },
+    { key: "US textile waste", label: "Textile waste (US)", color: "var(--series-2)" },
+    { key: "Wears per garment", label: "Wears per item (world)", color: "var(--series-3)" },
   ];
   const bySeries = $derived(group([...data].sort((a, b) => a.year - b.year), (d) => d.series));
   const pts = (k: string) => bySeries.get(k) ?? [];
@@ -28,16 +28,19 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   const lastOf = (k: string) => pts(k)[pts(k).length - 1];
   const years = $derived([...new Set(data.map((d) => d.year))].sort((a, b) => a - b));
   const firstYear = $derived(years[0]);
-  const times = (v: number) => `${+(v / 100).toFixed(1)}×`; // 260 -> "2.6×"
+  const times = (v: number) => `${+(v / 100).toFixed(v < 100 ? 2 : 1)}×`; // 260 -> "2.6×", 64 -> "0.64×"
   const unitOf = (k: string) => {
     const u = firstOf(k)?.unit ?? "";
-    return u === "billion pieces" ? "bn garments" : u === "million tons" ? "Mt" : u;
+    return u === "billion pieces" ? "bn" : u === "million US tons" ? "M US tons" : u;
   };
+  // EMF's wears figure is a change, not a count, so it has no value of its own to print
+  const valueOf = (d: GrowthRow) => (d.unit === "index" ? (d.index === 100 ? "start" : `${fmtInt(100 - d.index)}% fewer`) : `${fmtNum(d.value)} ${unitOf(d.series)}`);
 
   // Headline numbers come from the data so they stay right when the pipeline reruns.
-  const prod = $derived({ first: firstOf("Garments produced"), last: lastOf("Garments produced") });
+  const prod = $derived({ first: firstOf("Garments sold"), last: lastOf("Garments sold") });
   const wears = $derived({ first: firstOf("Wears per garment"), last: lastOf("Wears per garment") });
   const waste = $derived(lastOf("US textile waste"));
+  const waste0 = $derived(firstOf("US textile waste"));
 
   let focus = $state<string | null>(null); // legend hover
   let hoverYear = $state<number | null>(null);
@@ -49,8 +52,8 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
 
   const opacity = (k: string) => (focus && focus !== k ? 0.15 : 1);
 
-  // Spread end-of-line labels so they never overlap (min 30px apart).
-  function dodge(ys: number[], gap = 30) {
+  // Spread end-of-line labels so they never overlap (min 40px apart: two text lines each).
+  function dodge(ys: number[], gap = 40) {
     const order = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
     for (let j = 1; j < order.length; j++) order[j].y = Math.max(order[j].y, order[j - 1].y + gap);
     const out = [...ys];
@@ -76,6 +79,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   const euBy = $derived(group([...eu].sort((a, b) => a.year - b.year), (d) => d.sector));
   const euPts = (k: string) => euBy.get(k) ?? [];
   const euLast = (k: string) => euPts(k)[euPts(k).length - 1];
+  const euTotal = (end: 0 | 1) => euSectors.reduce((s, c) => s + (end ? euLast(c.key) : euPts(c.key)[0]).tonnes, 0) / 1e6;
   const crossover = $derived(euPts("Households").find((h) => {
     const f = euPts("Textile & clothing factories").find((x) => x.year === h.year);
     return f && h.tonnes > f.tonnes;
@@ -92,11 +96,12 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
 </script>
 
 <p class="headline">
-  Garments made a year rose from <strong>{fmtInt(prod.first.value)}</strong> to <strong>{fmtInt(prod.last.value)} billion</strong>
-  ({prod.first.year} to {prod.last.year}). Each is now worn <strong>{fmtInt(wears.last.value)} times</strong>, down from {fmtInt(wears.first.value)} in {wears.first.year}.
+  Between {prod.first.year} and {prod.last.year}, clothes sold worldwide doubled from about <strong>{fmtInt(prod.first.value)}</strong> to over
+  <strong>{fmtInt(prod.last.value)} billion</strong> a year, and each was worn <strong>{fmtInt(100 - wears.last.index)}% fewer times</strong>.
 </p>
 <p class="sub">
-  Each line starts at 100 in its first year. Above the dashed line means growth.
+  US textile waste grew {fmtInt(waste.index - 100)}% from {waste0.year} to {waste.year}, the latest EPA year. Each line starts at 100 in {firstYear}; dots are the
+  published figures, joined by straight lines.
 </p>
 
 <ul class="legend" aria-label="Legend">
@@ -106,18 +111,17 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
       <span style:color="color-mix(in srgb, {s.color} 65%, var(--ink))">{s.label}</span>
     </li>
   {/each}
-  <li class="base"><svg width="20" height="10" aria-hidden="true"><line x1="0" x2="20" y1="5" y2="5" stroke-dasharray="4 3" /></svg>Start = 100</li>
 </ul>
 
 <div class="layout">
   <div class="main" bind:clientWidth={mainWidth}>
-    <ChartFrame height={mainWidth < 520 ? 320 : undefined} label="Line chart of growth since {firstYear}: garments produced rise to {fmtInt(prod.last.index)}, US textile waste to {fmtInt(waste.index)}, wears per garment fall to {fmtInt(wears.last.index)}." aspect={0.62} margin={{ top: 28, right: 160, bottom: 32, left: 44 }}>
+    <ChartFrame height={mainWidth < 520 ? 320 : undefined} label="Line chart of growth since {firstYear}: clothes sold worldwide rise to {fmtInt(prod.last.index)}, US textile waste to {fmtInt(waste.index)}, wears per garment fall to {fmtInt(wears.last.index)}." aspect={0.62} margin={{ top: 28, right: mainWidth < 520 ? 138 : 172, bottom: 32, left: 44 }}>
       {#snippet children({ width, height })}
         {@const x = scaleLinear().domain(extent(years) as [number, number]).range([0, width])}
         {@const y = scaleLinear().domain([0, (max(data, (d) => d.index) ?? 100) * 1.05]).nice().range([height, 0])}
-        {@const path = (k: string) => line<GrowthRow>().x((d) => x(d.year)).y((d) => y(d.index)).curve(curveMonotoneX)(pts(k)) ?? ""}
+        {@const path = (k: string) => line<GrowthRow>().x((d) => x(d.year)).y((d) => y(d.index))(pts(k)) ?? ""}
         {@const ends = dodge(series.map((s) => y(lastOf(s.key).index)))}
-        {@const xTicks = x.ticks(width > 420 ? 6 : 3).filter((t) => Number.isInteger(t))}
+        {@const xTicks = width > 200 ? x.ticks(width > 420 ? 6 : 3).filter((t) => Number.isInteger(t)) : [2000, 2015].filter((t) => years.includes(t))}
 
         <text class="axis-label" x={-44} y={-14}>Growth (start = 100)</text>
         {#each y.ticks(5) as t (t)}
@@ -132,7 +136,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
         <line class="axis" x1="0" x2={width} y1={height} y2={height} />
 
         <line class="baseline" x1="0" x2={width} y1={y(100)} y2={y(100)} />
-        <text class="base-label" x={width - 4} y={y(100) - 6} text-anchor="end">Start = 100</text>
+        <text class="base-label" style:display={mainWidth < 520 ? "none" : null} x={width - 4} y={y(100) - 6} text-anchor="end">Start = 100</text>
 
         {#if hoverYear !== null}
           <line class="crosshair" x1={x(hoverYear)} x2={x(hoverYear)} y1="0" y2={height} />
@@ -148,8 +152,8 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
             {/each}
             <line class="leader" class:shown={drawn} x1={x(end.year) + 6} x2={width + 6} y1={y(end.index)} y2={ends[si]} />
             <g transform="translate({width + 10},{ends[si]})" class="end" class:shown={drawn}>
-              <text dy="-0.2em" class="end-name" style:fill="color-mix(in srgb, {s.color} 65%, var(--ink))">{s.label}</text>
-              <text dy="1.05em" class="end-val">{times(end.index)} · {fmtNum(end.value)} {mainWidth < 520 ? unitOf(s.key).replace(" garments", "") : unitOf(s.key)}</text>
+              <text dy="-0.2em" class="end-name" style:fill="color-mix(in srgb, {s.color} 65%, var(--ink))">{mainWidth < 520 ? s.label.replace(" (world)", "") : s.label}</text>
+              <text dy="1.05em" class="end-val">{times(end.index)} · {s.key === "Garments sold" ? "over " : ""}{mainWidth < 520 ? valueOf(end).replace("US ", "") : valueOf(end)}</text>
             </g>
           </g>
         {/each}
@@ -167,19 +171,19 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   </div>
 
   <aside class="inset">
-    <p class="inset-title">EU textile waste moved to households</p>
+    <p class="inset-title">In the EU, the waste moved into homes</p>
     <p class="inset-sub">
-      <strong class="hh-t">Households</strong> rose <strong class="hh-t">{Math.round(euLast("Households").index - 100)}%</strong>
-      to {fmtOne(euLast("Households").tonnes / 1e6)} million tonnes by {euLast("Households").year}. <strong>Factories</strong> fell
-      <strong>{fmtPct(euLast("Textile & clothing factories").index - 100).replace("−", "")}</strong> as Europe stopped making its own clothes.{#if crossover}{" "}Households passed factories by {crossover.year}.{/if}
+      Total EU waste from these two fell, from {fmtOne(euTotal(0))} to {fmtOne(euTotal(1))} million tonnes. But <strong class="hh-t">households</strong> rose <strong class="hh-t">{Math.round(euLast("Households").index - 100)}%</strong>
+      to {fmtOne(euLast("Households").tonnes / 1e6)} million tonnes by {euLast("Households").year}, while <strong>factories</strong> fell
+      <strong>{fmtPct(euLast("Textile & clothing factories").index - 100).replace("−", "")}</strong>.{#if crossover}{" "}Households passed factories by {crossover.year}.{/if}
     </p>
-    <ChartFrame label="EU textile waste in million tonnes, {euPts('Households')[0].year} to {euLast('Households').year}: households {fmtOne(euPts('Households')[0].tonnes / 1e6)} to {fmtOne(euLast('Households').tonnes / 1e6)}, textile factories {fmtOne(euPts('Textile & clothing factories')[0].tonnes / 1e6)} to {fmtOne(euLast('Textile & clothing factories').tonnes / 1e6)}{crossover ? `; households overtook factories by ${crossover.year}` : ''}." aspect={0.78} margin={{ top: 26, right: 78, bottom: 26, left: 34 }}>
+    <ChartFrame label="EU textile waste in million tonnes, {euPts('Households')[0].year} to {euLast('Households').year}: households {fmtOne(euPts('Households')[0].tonnes / 1e6)} to {fmtOne(euLast('Households').tonnes / 1e6)}, textile factories {fmtOne(euPts('Textile & clothing factories')[0].tonnes / 1e6)} to {fmtOne(euLast('Textile & clothing factories').tonnes / 1e6)}{crossover ? `; households overtook factories by ${crossover.year}` : ''}." aspect={0.78} margin={{ top: 26, right: 90, bottom: 26, left: 34 }}>
       {#snippet children({ width, height })}
         {@const ex = scaleLinear().domain(extent(eu, (d) => d.year) as [number, number]).range([0, width])}
         {@const ey = scaleLinear().domain([0, ((max(eu, (d) => d.tonnes) ?? 1e6) / 1e6) * 1.08]).nice().range([height, 0])}
         {@const mt = (d: EuWasteRow) => ey(d.tonnes / 1e6)}
         {@const eLine = (rows: EuWasteRow[]) => line<EuWasteRow>().x((d) => ex(d.year)).y(mt)(rows) ?? ""}
-        {@const ends = dodge(euSectors.map((s) => mt(euLast(s.key))), 30)}
+        {@const ends = dodge(euSectors.map((s) => mt(euLast(s.key))), 34)}
         <text class="axis-label" x={-34} y={-14}>Million tonnes</text>
         {#each ey.ticks(4) as t (t)}
           <g class="tick" transform="translate(0,{ey(t)})"><line x1="0" x2={width} /><text x="-6" dy="0.32em" text-anchor="end">{fmtNum(t)}</text></g>
@@ -204,7 +208,8 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
       {/snippet}
     </ChartFrame>
     <p class="inset-note">
-      Dashed = years with no Eurostat data, so the exact crossover year is unknown. Part of the rise is better collection, required in the EU from 2025. Source: Eurostat env_wasgen (EU27).
+      Factories = NACE C13–C15, waste W076. Dashed = no household data. {euLast("Households").year} is imputed by Eurostat. Most of the factory drop is 2006–2008, when the
+      industry classification changed, so part may not be real. Part of the household rise may be better collection ahead of the EU's 2025 separate-collection requirement.
     </p>
   </aside>
 </div>
@@ -217,8 +222,8 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
       <div class="tt-row" class:none={!d}>
         <span class="key" style:background={s.color}></span>
         {#if d}
-          <strong>{fmtNum(d.value)}</strong>
-          <span class="tt-label">{unitOf(s.key)} · {s.label.toLowerCase()} · {times(d.index)}</span>
+          <strong>{valueOf(d)}</strong>
+          <span class="tt-label">{s.label} · {times(d.index)}</span>
         {:else}
           <span class="tt-label">{s.label}: no data for {hoverYear}</span>
         {/if}
@@ -235,7 +240,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   <summary>Show the numbers</summary>
   <table>
     <thead><tr><th>Measure</th><th>Year</th><th>Value</th><th>Index</th><th>Source</th></tr></thead>
-    <tbody>{#each data as d (d.series + d.year)}<tr><td>{d.series}</td><td>{d.year}</td><td>{d.value} {d.unit}</td><td>{d.index}</td><td>{d.source}</td></tr>{/each}</tbody>
+    <tbody>{#each data as d (d.series + d.year)}<tr><td>{d.series}</td><td>{d.year}</td><td>{d.unit === "index" ? `${d.index} (index)` : `${d.value} ${d.unit}`}</td><td>{d.index}</td><td>{d.source}</td></tr>{/each}</tbody>
   </table>
   <table>
     <thead><tr><th>EU sector</th><th>Year</th><th>Tonnes</th><th>Index</th></tr></thead>
@@ -247,7 +252,6 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 8px; padding: 0; font-size: var(--t-label); color: var(--muted); }
   .legend li { display: flex; align-items: center; gap: 6px; cursor: default; transition: opacity 150ms; }
   .legend li.dim { opacity: 0.4; }
-  .legend .base line { stroke: var(--faint); stroke-width: 1.5; }
 
   .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   @media (min-width: 860px) { .layout { grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); align-items: start; } }

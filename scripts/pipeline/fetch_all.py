@@ -7,7 +7,6 @@ Same sources as fetch_all.sh (kept for macOS/Linux users):
   2. norway/      Norway post-consumer garments, the 5 MB data table only (not the 80 GB of images)
   3. sweden/      Swedish second-hand sorting labels, read out of the 27 GB zip by range requests (fetch_sweden_labels.py)
   4. eurostat/    env_wasgen, textile wastes (W076), SDMX-CSV
-  5. kaggle/      The Fast Fashion Industry Dataset 2000-2023 (public download endpoint)
 Each download is skipped when its file is already there; pass --force to fetch everything again.
 """
 import io
@@ -80,8 +79,4 @@ print("4. Eurostat")
 save(os.path.join(RAW, "eurostat", "env_wasgen_textiles.csv"),
      "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/env_wasgen/A.T+KG_HAB.HAZ_NHAZ..W076./?format=SDMX-CSV&compressed=false")
 
-print("5. Kaggle")
-kz = os.path.join(RAW, "kaggle", "ff.zip")
-save(kz, "https://www.kaggle.com/api/v1/datasets/download/harshinigande/the-fast-fashion-industry-dataset-2000-2023")
-zipfile.ZipFile(kz).extractall(os.path.join(RAW, "kaggle"))
 print("raw data ready in data/raw/")

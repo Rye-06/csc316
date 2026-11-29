@@ -45,10 +45,11 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 </script>
 
 <p class="headline">
-  Sewing causes about <strong>{fmtShare(sewingShare)}</strong> of a T-shirt's factory carbon.
-  <strong>Making the fabric causes {fmtShare(1 - sewingShare)}.</strong>
+  Almost all of a T-shirt's factory carbon comes from <strong>making the fabric</strong>. Sewing is a sliver:
+  <strong>about {fmtShare(sewingShare)}</strong> in this model.
 </p>
-<p class="sub">Factory CO₂ to make one {grams} g T-shirt, one factory step at a time.</p>
+<p class="sub">Factory CO₂e to make one {grams} g T-shirt, one factory step at a time. Making the fibre itself (cotton or sheep farming,
+  plastic from oil) is not included, so the bars don't rank the fibres.</p>
 
 <ul class="key" aria-label="Factory steps">
   {#each STAGES as s (s.key)}
@@ -59,7 +60,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 </ul>
 
 <div use:inview={{ enter: () => (shown = true) }}>
-  <ChartFrame label="Stacked bars of factory CO2 per {grams} g T-shirt: {bars.map((b) => `${b.material} ${fmtTwo(b.total)} kg, of which sewing ${fmtTwo(b.segs[3].v)} kg`).join('; ')}."
+  <ChartFrame label="Stacked bars of factory CO2e per {grams} g T-shirt: {bars.map((b) => `${b.material} ${fmtTwo(b.total)} kg, of which sewing ${fmtTwo(b.segs[3].v)} kg`).join('; ')}."
     height={300} margin={{ top: 26, right: 4, bottom: 46, left: 40 }}>
     {#snippet children({ width, height })}
       {@const narrow = width < 480}
@@ -74,7 +75,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
       {#each y.ticks(4) as t (t)}
         <g class="tick" transform="translate(0,{y(t)})"><line x1="0" x2={width - noteW} /><text x="-8" dy="0.32em" text-anchor="end">{t}</text></g>
       {/each}
-      <text class="axis-label" x="-8" y="-12">kg CO₂e</text>
+      <text class="axis-label" x="-8" y="-12">kg CO₂e, fibre not included</text>
 
       {#each bars as b, bi (b.material)}
         {@const bx = x(b.material) ?? 0}
@@ -96,17 +97,18 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
       <!-- the message, drawn on the last bar: a bracket over the fabric steps, a leader to the sewing sliver -->
       <g class="note" class:on={shown}>
         <path class="bracket" d="M{lx + 6},{height} h6 V{fabricTop + 2} h-6" />
-        <text x={lx + 18} y={(height + fabricTop) / 2} dy="-0.2em"><tspan class="big">{fmtShare(1 - sewingShare)}</tspan></text>
+        <text x={lx + 18} y={(height + fabricTop) / 2} dy="-0.2em"><tspan class="big">~{fmtShare(1 - sewingShare)}</tspan></text>
         <text x={lx + 18} y={(height + fabricTop) / 2} dy="1.1em">{narrow ? "fabric" : "making the fabric"}</text>
         <path class="leader" d="M{lx + 3},{sewY + 1} L{lx + 16},{sewY - 14} h4" />
-        <text class="sew" x={lx + 22} y={sewY - 14} dy="0.35em">{fmtShare(sewingShare)} sewing{narrow ? "" : ` (${sewingGrams} g)`}</text>
+        <text class="sew" x={lx + 22} y={sewY - 14} dy="0.35em">~{fmtShare(sewingShare)} sewing{narrow ? "" : ` (${sewingGrams} g)`}</text>
       </g>
     {/snippet}
   </ChartFrame>
 </div>
 
 <p class="note-text">
-  Sewing is the thin dark line on top of each bar. Carbonfact world averages, factory steps only (no farming, shipping or washing).
+  Sewing is the thin dark line on top of each bar. Carbonfact world averages, factory steps only (no fibre production, shipping or washing).
+  <strong>Provisional:</strong> Carbonfact has since withdrawn its spinning, knitting and sewing values for correction, so the exact split may change.
 </p>
 
 {#if tip && tipBar && tipSeg}

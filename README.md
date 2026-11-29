@@ -15,13 +15,13 @@ sticky bar draws that arc and moves a dot along it as you scroll.
 | --- | --- | --- | --- | --- |
 | Setting | What does one T-shirt cost? | 1. One T-shirt, 1,400 L (hero) | `src/App.svelte` | Norway (weight), WFN |
 | Rising insights | Which factory step makes the carbon? | 2. Making the fabric (stacked bars that build step by step) | `.../FabricStages.svelte` | Carbonfact |
-| | Does the fibre mix matter? | 3. Blends are worse | `.../BlendDiverge.svelte` | Carbonfact, Norway |
-| | Is it getting worse? | 4. Growth since 2000 + EU waste moved home | `.../GrowthLines.svelte` | Kaggle, Eurostat |
+| | Does the fibre mix matter? | 3. 65/35 poly-cotton is worse | `.../BlendDiverge.svelte` | Carbonfact, Norway |
+| | Is it getting worse? | 4. Growth since 2000 + EU waste moved home | `.../GrowthLines.svelte` | EMF 2017, EPA, Eurostat |
 | | Where do donations go? | 5. Donation tree (100 garments stream down the branches; the export plane flies off) | `.../DonationTree.svelte` | Sweden |
-| | Can recycling fix it? | 6. Recycling sieve (100 garments shaken through four sieves) | `.../RecyclingSieve.svelte` | Norway, Kaggle (EPA) |
+| | Can recycling fix it? | 6. Recycling sieve (100 garments shaken through four sieves) | `.../RecyclingSieve.svelte` | Norway, EPA |
 | | What ends up in Norway's textile waste? | 7. Thrown out, still wearable | `.../WasteBin.svelte` | Norway |
 | Aha | So what? | 8. The receipt | `src/App.svelte` | Carbonfact, WFN, Norway |
-| Next steps | What can I do? | 9. Wear it longer + checklist | `.../WearItLonger.svelte` | Carbonfact, Kaggle |
+| Next steps | What can I do? | 9. Wear it longer + checklist | `.../WearItLonger.svelte` | Carbonfact, WFN, Norway, Barnardo's 2015 |
 
 Animations play when a frame scrolls into view and respect the OS "reduce motion" setting; add `?motion` to the URL to
 force them on (e.g. on Windows with "Animation effects" off).
@@ -46,7 +46,7 @@ npm run check     # svelte-check / TypeScript
 ## Data pipeline
 
 ```
-python -I scripts/pipeline/fetch_all.py                       # Carbonfact, Norway, Sweden, Eurostat, Kaggle -> data/raw/
+python -I scripts/pipeline/fetch_all.py                       # Carbonfact, Norway, Sweden, Eurostat -> data/raw/
 python -I scripts/pipeline/build_data.py data/raw public/data # schema check, clean, calculate, check -> public/data/
 npm run validate                                              # re-check every output and story number (also in CI)
 ```

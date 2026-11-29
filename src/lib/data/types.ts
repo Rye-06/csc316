@@ -6,7 +6,7 @@ export interface BlendRow {
   co2_vs_cotton_pct: number; water_vs_cotton_pct: number; co2_vs_polyester_pct: number; water_vs_polyester_pct: number;
 }
 export interface BlendStepRow { fabric: string; step: string; co2_kg: number; water_m3: number }
-/** Kaggle "Fast Fashion Industry 2000-2023" (McKinsey, EPA); index = value / first year's value × 100. */
+/** Published figures (Ellen MacArthur Foundation 2017, EPA); index = value / first year's value × 100. */
 export interface GrowthRow { series: string; year: number; value: number; unit: string; index: number; source: string }
 /** Eurostat env_wasgen, EU27, textile waste (W076); index = 2004 = 100. */
 export interface EuWasteRow { sector: string; year: number; tonnes: number; index: number }
@@ -21,7 +21,7 @@ export interface WasteIconRow { grade: number; garment: Garment; count: number }
 
 /** Carbonfact: factory steps of a knitted T-shirt, per kg of T-shirt (material losses applied). water_m3 = scarcity score. */
 export interface TshirtStageRow { material: string; stage: string; co2_kg: number; water_m3: number }
-/** Swedish sorting plant: where donated garments were sent. of100 = whole garments out of 100 (largest remainder, sums to 100). */
+/** Swedish sorting plant: the destination sorters labelled each garment for. of100 = whole garments out of 100 (largest remainder, sums to 100). */
 export interface DonationRow { destination: string; count: number; per100: number; of100: number }
 /** Norway garments, filtered in order by what fibre-to-fibre recycling needs. left_of100 = garments still in, out of 100. */
 export interface FunnelRow { step: string; count: number; per100: number; left_of100: number }
@@ -31,8 +31,9 @@ export interface CleaningRow { dataset: string; step: string; rows_before: numbe
 
 export interface Facts {
   tshirt_water_litres: number; tshirt_factory_co2_kg: number; tshirt_weight_kg: number;
-  wears_2000: number; wears_2022: number; tshirt_count: number;
-  us_textile_waste_2022_mt: number; us_textile_recycled_share_2022: number; us_textile_landfill_share_2022: number;
+  tshirt_blue_water_share: number; tshirt_blue_water_litres: number; tshirt_adult_cotton_weight_kg: number; tshirt_adult_cotton_count: number;
+  wears_decline_share: number; wears_reference: number; tshirt_count: number;
+  us_textile_year: number; us_textile_waste_mtons: number; us_textile_recycled_share: number; us_textile_landfill_share: number;
   fabric_making_share_of_factory_co2: number; sewing_share_of_factory_co2: number;
   norway_blend_share: number; norway_garments: number;
   waste_wearable_share: number; waste_looks_new_share: number; waste_price_tag_share: number; waste_price_tag_grade: number; waste_garments_graded: number;
