@@ -85,7 +85,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     {similar.map((d) => d.fabric).join(" and ")}{similar.every((d) => dyeBaths(d.fabric) === 1) ? ", dyed once," : ""}
     {similar.length > 1 ? "are" : "is"} within ±{SAME}% of {baseline.fabric} and not charted.
   {/if}
-  Factory steps only (spinning to dyeing), per 1 kg of woven fabric.
+  Per 1 kg of woven fabric.
 </p>
 
 <ul class="legend" aria-label="Legend">
@@ -169,6 +169,9 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   {/snippet}
 </ChartFrame>
 
+<!-- details on demand (Shneiderman): the arrows carry the message; the absolute totals are one click away -->
+<details class="more">
+<summary>See the totals per kg of fabric</summary>
 <div class="bars">
   {#each bars as b (b.key)}
     <figure>
@@ -212,6 +215,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar base" /></svg>{baseline.fabric} (dashed line) or within ±{SAME}%.
   Water scarcity counts each litre by local shortage. Source: Carbonfact, world average, with factory losses. Norway counts any cotton/polyester mix.
 </p>
+</details>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -278,6 +282,8 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .val { font-weight: 600; font-variant-numeric: tabular-nums; }
   .count { fill: var(--bar); stroke: var(--card); stroke-width: 2; }
 
+  .more { margin-top: 16px; }
+  .more summary { cursor: pointer; font-size: var(--t-label); color: var(--muted); font-weight: 600; }
   .bars { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 24px; margin-top: 20px; }
   @media (min-width: 640px) { .bars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   figure { margin: 0; }

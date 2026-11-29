@@ -19,9 +19,20 @@ export interface WasteConditionRow { grade: number; label: string; count: number
 export type Garment = "tee" | "sweater" | "jacket" | "trousers" | "dress" | "other";
 export interface WasteIconRow { grade: number; garment: Garment; count: number }
 
+/** Carbonfact: factory steps of a knitted T-shirt, per kg of T-shirt (material losses applied). water_m3 = scarcity score. */
+export interface TshirtStageRow { material: string; stage: string; co2_kg: number; water_m3: number }
+/** Swedish sorting plant: where donated garments were sent. of100 = whole garments out of 100 (largest remainder, sums to 100). */
+export interface DonationRow { destination: string; count: number; per100: number; of100: number }
+/** Norway garments, filtered in order by what fibre-to-fibre recycling needs. left_of100 = garments still in, out of 100. */
+export interface FunnelRow { step: string; count: number; per100: number; left_of100: number }
+
+/** One cleaning step of the pipeline: rows before and after, per dataset. */
+export interface CleaningRow { dataset: string; step: string; rows_before: number; rows_after: number; note: string | null }
+
 export interface Facts {
   tshirt_water_litres: number; tshirt_factory_co2_kg: number; tshirt_weight_kg: number;
-  wears_2000: number; wears_2022: number;
+  wears_2000: number; wears_2022: number; tshirt_count: number;
+  us_textile_waste_2022_mt: number; us_textile_recycled_share_2022: number; us_textile_landfill_share_2022: number;
   fabric_making_share_of_factory_co2: number; sewing_share_of_factory_co2: number;
   norway_blend_share: number; norway_garments: number;
   waste_wearable_share: number; waste_looks_new_share: number; waste_price_tag_share: number; waste_price_tag_grade: number; waste_garments_graded: number;
@@ -36,5 +47,9 @@ export interface Dataset {
   euWaste: EuWasteRow[];
   wasteCondition: WasteConditionRow[];
   wasteIcons: WasteIconRow[];
+  tshirtStages: TshirtStageRow[];
+  donations: DonationRow[];
+  funnel: FunnelRow[];
+  cleaningLog: CleaningRow[];
   facts: Facts;
 }

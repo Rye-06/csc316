@@ -442,11 +442,9 @@ current position and then sent to its slot on the next frame, so the move still 
 </div>
 
 <p class="note">
-  Each garment stands for about {Math.round(facts.waste_garments_graded / N)} graded garments; shapes show the garment type
-  in the same proportions. About 1 in {Math.round(1 / facts.waste_price_tag_share)} still had its price tag on, so the bin
-  holds {N} garments and one tag. Condition on the Avfall Norge 1–5 scale, also drawn as wear: pilling for minor signs of
-  use, a stain for noticeable wear, a rip for repairable, holes for beyond repair{#if done}; 4–5 count as wearable
-  ({fmtShare(facts.waste_wearable_share)}){/if}. Data: Norway post-consumer garments (Zenodo 20440761), textile-waste stream.
+  Each garment stands for about {Math.round(facts.waste_garments_graded / N)} graded garments. Wear marks show condition:
+  pilling, a stain, a rip, holes{#if done}; 4–5 count as wearable ({fmtShare(facts.waste_wearable_share)}){/if}.
+  About 1 in {Math.round(1 / facts.waste_price_tag_share)} still had its price tag on, hence {N} garments and one tag.
 </p>
 
 {#if tip}

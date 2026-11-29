@@ -6,8 +6,9 @@ cd "$(dirname "$0")/../.."
 CURL=curl; [ -x /c/Windows/System32/curl.exe ] && CURL=/c/Windows/System32/curl.exe
 mkdir -p data/raw/{norway,sweden,eurostat,kaggle}
 
-# 1. Carbonfact open LCA database (impact scores per process)
-[ -d data/raw/carbonfact ] || git clone -q --depth 1 https://github.com/carbonfact/lca-database-footwear-apparel data/raw/carbonfact
+# 1. Carbonfact open LCA database (impact scores per process), pinned to release v.1.1.0: later versions took the
+#    spinning, knitting and textile-assembly scores offline for correction (see fetch_all.py)
+[ -d data/raw/carbonfact ] || git clone -q --depth 1 --branch v.1.1.0 https://github.com/carbonfact/lca-database-footwear-apparel data/raw/carbonfact
 
 # 2. Norway post-consumer garments: only the 5 MB data table (the 80 GB of images are not needed)
 $CURL -sSL -o data/raw/norway/NPCGA_datatable_1.1.csv "https://zenodo.org/api/records/20440761/files/NPCGA_datatable_1.1.csv/content"

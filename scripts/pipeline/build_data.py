@@ -1,6 +1,7 @@
 """Clean the raw datasets in data/raw/ into the small tidy CSVs the site loads from public/data/.
 
-Run after scripts/pipeline/fetch_all.sh:   python -I scripts/pipeline/build_data.py data/raw public/data
+Run after fetching:   python -I scripts/pipeline/fetch_all.py
+                      python -I scripts/pipeline/build_data.py data/raw public/data
 
 Sources (see public/data/README.md for licences and links):
   carbonfact/   Carbonfact open LCA database (GitHub), impact-scores.csv per process. GHG = kg CO2e, WTU = m3 world-eq
@@ -12,6 +13,13 @@ Sources (see public/data/README.md for licences and links):
   kaggle/       The Fast Fashion Industry Dataset 2000-2023 (harshinigande): sourced figures (McKinsey, EPA, WWF).
 Plus one published constant, not downloaded: the Water Footprint Network's global average water footprint of cotton
 fabric, 10,000 L per kg (product gallery, from Mekonnen & Hoekstra 2011).
+
+The pipeline has three layers:
+  1. Load + schema check: every raw file must have the columns we use, or the run stops with a clear message.
+  2. Clean: each step that drops, fixes or merges rows is recorded with the row count before and after
+     (public/data/cleaning_log.csv), so every number on the site can be traced back to the raw file.
+  3. Output checks: shares add up, funnels only shrink, "out of 100" counts sum to exactly 100, and the headline facts
+     agree with the CSVs drawn on the page. Any failure stops the run before anything is written.
 """
 import csv
 import json
@@ -22,24 +30,69 @@ from collections import Counter
 import pandas as pd
 
 RAW, OUT = sys.argv[1], sys.argv[2]
-os.makedirs(OUT, exist_ok=True)
-facts = {}  # headline numbers used in the story text
+facts = {}      # headline numbers used in the story text
+outputs = {}    # name -> DataFrame, written only after every check passes
+LOG = []        # cleaning log: one row per cleaning step
 
 
-def write(name, df):
-    df.to_csv(os.path.join(OUT, name), index=False, lineterminator="\n")
-    print(f"{name}: {len(df)} rows")
+class PipelineError(Exception):
+    pass
 
 
-# ---------------------------------------------------------------- Carbonfact
+def check(cond, msg):
+    if not cond:
+        raise PipelineError(msg)
+
+
+def require(df, cols, name):
+    """Schema check: stop early, naming the missing columns, if a source changed its layout."""
+    missing = [c for c in cols if c not in df.columns]
+    check(not missing, f"{name}: missing columns {missing}. Has the source changed? Columns found: {list(df.columns)[:12]}...")
+
+
+def log(dataset, step, before, after, note=""):
+    """Record one cleaning step (row counts before and after) and print it."""
+    LOG.append({"dataset": dataset, "step": step, "rows_before": int(before), "rows_after": int(after), "note": note})
+    print(f"  [{dataset}] {step}: {before:,} -> {after:,} {note}")
+
+
+def output(name, df):
+    outputs[name] = df
+
+
+def largest_remainder(counts, total):
+    """Whole numbers proportional to `counts` (a Series) that add up to exactly `total`."""
+    exact = counts / counts.sum() * total
+    out = exact.astype(int)
+    out[(exact - out).sort_values(ascending=False).index[: int(total - out.sum())]] += 1
+    return out
+
+
+# ================================================================ Carbonfact
+print("Carbonfact")
 def carbonfact():
-    rows = {}
+    rows, n_bad = {}, 0
     for proc in ["spinning", "weaving", "knitting", "dyeing", "finishing", "textile-assembly"]:
-        with open(os.path.join(RAW, "carbonfact", "datasets", proc, "impact-scores.csv"), encoding="utf-8-sig") as f:
-            for r in csv.DictReader(f):
+        path = os.path.join(RAW, "carbonfact", "datasets", proc, "impact-scores.csv")
+        check(os.path.exists(path), f"Carbonfact: {path} not found (run fetch_all.py)")
+        with open(path, encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            require(pd.DataFrame(columns=reader.fieldnames), ["descriptor", "GHG", "WTU"], f"carbonfact/{proc}")
+            for r in reader:
                 # kg of input needed per kg of output ("Input_required_kg"; knitting calls it "Input required (kg)")
                 need = next((v for k, v in r.items() if k and k.lower().startswith("input")), "")
-                rows[r["descriptor"]] = (float(r["GHG"]), float(r["WTU"]), float(need or 1))
+                try:
+                    ghg, wtu, need = float(r["GHG"]), float(r["WTU"]), float(need or 1)
+                except ValueError:
+                    n_bad += 1
+                    continue
+                if ghg < 0 or wtu < 0 or need < 1:  # impacts can't be negative; a step can't need less than it makes
+                    n_bad += 1
+                    continue
+                check(r["descriptor"] not in rows, f"Carbonfact: duplicate descriptor {r['descriptor']}")
+                rows[r["descriptor"]] = (ghg, wtu, need)
+    log("carbonfact", "parse impact scores (6 process files)", len(rows) + n_bad, len(rows),
+        f"{n_bad} rows with non-numeric or impossible values dropped")
     return rows
 
 
@@ -49,7 +102,7 @@ CF = carbonfact()
 def cf(key):
     """Look up one Carbonfact dataset by a unique substring of its descriptor."""
     hits = [d for d in CF if key in d]
-    assert len(hits) == 1, (key, hits)
+    check(len(hits) == 1, f"Carbonfact: expected one process matching {key!r}, found {len(hits)}: {hits[:3]}")
     return CF[hits[0]]
 
 
@@ -80,6 +133,7 @@ def woven_fabric(mix):
     Same chain for every fabric so only the fibre-dependent steps differ:
     spinning (share-weighted) -> sizing -> air-jet weaving -> desizing -> dyeing (one bath per fibre family with
     >= 10% share) -> heat-setting (only if the fabric has synthetic fibre), with material losses applied."""
+    check(abs(sum(mix.values()) - 1) < 1e-9, f"fibre mix {mix} does not add up to 100%")
     steps = [("spinning", tuple(sum(SPIN[f][i] * s for f, s in mix.items()) for i in (0, 1, 2)))]
     steps.append(("sizing", cf("PREPARATION/SIZING/NATURAL_FIBERS#")))
     steps.append(("weaving", cf("WEAVING/AIR_JET#ANY?DTEX=150@")))
@@ -99,12 +153,45 @@ FABRICS = [
     ("95/5 stretch cotton", {"cotton": 0.95, "elastane": 0.05}),
 ]
 
-# ---------------------------------------------------------------- Norway
+# ================================================================ Norway
+print("Norway")
 NOR = pd.read_csv(os.path.join(RAW, "norway", "NPCGA_datatable_1.1.csv"), sep=";", encoding="utf-8-sig", low_memory=False)
 NOR.columns = [c.strip() for c in NOR.columns]
+COND, TAG, KIND, WEIGHT = "Degree-of-wear (Condition scale, 1-5)", "Price Tag (0,1)", "Product type (#)", "Weight [gram]"
+NFIB, NLAY = "Number of fibre (1+)", "Number of Layers (1+)"
+require(NOR, ["ID (AXXXX)", "Sorted_as", WEIGHT, KIND, COND, TAG, NFIB, NLAY, "Fibre 1 Layer 1"], "norway")
+n0 = len(NOR)
+
+# 1. one row per garment
+NOR = NOR.drop_duplicates()
+NOR = NOR[~NOR["ID (AXXXX)"].duplicated()]
+log("norway", "drop duplicate rows and garment IDs", n0, len(NOR))
+
+# 2. numeric columns: coerce, and blank out values outside the scale the README defines (kept as rows, value = missing)
+num_cols = [COND, TAG, NFIB, NLAY, WEIGHT, KIND] + [c for c in NOR.columns if c.startswith("Number of") or c.endswith("(0,1)") or c.endswith("(0,1+)")]
+for c in dict.fromkeys(num_cols):
+    NOR[c] = pd.to_numeric(NOR[c], errors="coerce")
+bad_cond = NOR[COND].notna() & ~NOR[COND].isin([1, 2, 3, 4, 5])
+bad_tag = NOR[TAG].notna() & ~NOR[TAG].isin([0, 1])
+bad_w = NOR[WEIGHT].notna() & ((NOR[WEIGHT] <= 0) | (NOR[WEIGHT] > 10_000))
+NOR.loc[bad_cond, COND], NOR.loc[bad_tag, TAG], NOR.loc[bad_w, WEIGHT] = None, None, None
+log("norway", "range-check condition (1-5), price tag (0/1), weight (0-10 kg)", len(NOR), len(NOR),
+    f"{int(bad_cond.sum())} conditions, {int(bad_tag.sum())} tags, {int(bad_w.sum())} weights set to missing")
+
+# 3. stream labels
+check(set(NOR.Sorted_as.dropna()) <= {"Donation", "T_waste"}, f"norway: unexpected Sorted_as values {set(NOR.Sorted_as.dropna())}")
+
+# 4. fibre names: free text with typos and synonyms. Normalise to one name per fibre; drop values that are not fibres.
 fibre_cols = [c for c in NOR.columns if c.startswith("Fibre") and not c.endswith("[%]")]
 SYN = {"polyamid": "polyamide", "polyamide or nylon": "polyamide", "acryl": "acrylic", "polypropylenee": "polypropylene",
-       "polyeurathane": "polyurethane", "eco cotton": "cotton"}
+       "polyeurathane": "polyurethane", "eco cotton": "cotton", "viscosen": "viscose", "model": "modal", "woolm": "wool",
+       "elastaneultiester": "elastomultiester", "acetane": "acetate", "polyester fleece": "polyester",
+       "alpaca wool": "alpaca", "metallised": "metallic", "metal": "metallic", "true hemp": "hemp"}
+NOT_FIBRE = {"2", ""}
+raw_names = pd.concat([NOR[c] for c in fibre_cols]).dropna().astype(str).str.strip().str.lower()
+fixed = raw_names.map(lambda v: SYN.get(v, v))
+log("norway", "normalise fibre names (typos, synonyms, case)", raw_names.nunique(), fixed[~fixed.isin(NOT_FIBRE)].nunique(),
+    f"{int((raw_names != fixed).sum())} labels renamed, {int(fixed.isin(NOT_FIBRE).sum())} non-fibre values dropped")
 
 
 def fibres(row):
@@ -113,12 +200,19 @@ def fibres(row):
     for c in [c for c in fibre_cols if c.endswith("Layer 1")]:
         v = row[c]
         if isinstance(v, str) and v.strip():
-            v = v.strip().lower()
-            out.add(SYN.get(v, v))
+            v = SYN.get(v.strip().lower(), v.strip().lower())
+            if v not in NOT_FIBRE:
+                out.add(v)
     return frozenset(out)
 
 
 NOR["fibres"] = NOR.apply(fibres, axis=1)
+# consistency: the recorded fibre count should match the names listed (used only as a reported check, not a fix)
+both = NOR[NOR[NFIB].notna() & (NOR["fibres"].map(len) > 0)]
+mismatch = int((both[NFIB] < both["fibres"].map(len)).sum())
+log("norway", "cross-check fibre count vs fibre names (layer 1)", len(both), len(both) - mismatch,
+    f"{mismatch} garments list more layer-1 fibres than their fibre count (count covers all layers); not changed")
+
 kinds = {
     "100% cotton": lambda s: s == {"cotton"},
     "100% polyester": lambda s: s == {"polyester"},
@@ -143,13 +237,13 @@ for base, col in (("100% cotton", "cotton"), ("100% polyester", "polyester")):
     b = blends.set_index("fabric").loc[base]
     blends[f"co2_vs_{col}_pct"] = ((blends.co2_kg / b.co2_kg - 1) * 100).round(1)
     blends[f"water_vs_{col}_pct"] = ((blends.water_m3 / b.water_m3 - 1) * 100).round(1)
-write("blends.csv", blends)
-write("blend_steps.csv", steps_df)
+output("blends.csv", blends)
+output("blend_steps.csv", steps_df)
 facts["norway_garments"] = len(NOR)
 facts["norway_with_fibre_label"] = int((NOR["fibres"].map(len) > 0).sum())
 facts["norway_blend_share"] = round(float((NOR["fibres"].map(len) > 1).sum() / (NOR["fibres"].map(len) > 0).sum()), 3)
 
-# Frame 2 draft: footprint of making a knitted T-shirt, by stage, per kg of garment (material losses applied)
+# Frame 2: footprint of making a knitted T-shirt, by stage, per kg of garment (material losses applied)
 TSHIRT_STEPS = lambda fibre: [
     ("spinning", SPIN.get(fibre) or cf("SPINNING/RING#ANIMAL_FIBERS/WOOL_WORSTED?DTEX=150@")),
     ("knitting", cf("KNITTING/CIRCULAR#ANY?DTEX=150@")),
@@ -162,14 +256,18 @@ for fibre in ("cotton", "polyester", "wool"):
     for step, (g, w) in with_losses(TSHIRT_STEPS(fibre)):
         stage_rows.append({"material": fibre, "stage": step, "co2_kg": round(g, 3), "water_m3": round(w, 3)})
 stages = pd.DataFrame(stage_rows)
-write("tshirt_stages.csv", stages)
+output("tshirt_stages.csv", stages)
 fabric_share = stages[stages.stage != "sewing"].co2_kg.sum() / stages.co2_kg.sum()
 facts["fabric_making_share_of_factory_co2"] = round(float(fabric_share), 3)
 facts["sewing_share_of_factory_co2"] = round(1 - float(fabric_share), 3)
 
-# T-shirt used by the novel view: median weight of the 2,536 T-shirts in the Norway data
-tshirt_kg = float(NOR.loc[NOR["Product type (#)"] == 1, "Weight [gram]"].median()) / 1000
+# T-shirt used by the novel view: median weight of the T-shirts in the Norway data (weights outside 0-10 kg removed)
+tees = NOR.loc[NOR[KIND] == 1, WEIGHT].dropna()
+check(len(tees) > 1000, f"norway: only {len(tees)} T-shirts with a weight")
+tshirt_kg = float(tees.median()) / 1000
+log("norway", "T-shirts (product type 1) with a valid weight", int((NOR[KIND] == 1).sum()), len(tees), f"median {tshirt_kg * 1000:.0f} g")
 cotton_tshirt = stages[stages.material == "cotton"]
+facts["tshirt_count"] = len(tees)
 facts["tshirt_weight_kg"] = round(tshirt_kg, 3)
 facts["tshirt_factory_co2_kg"] = round(float(cotton_tshirt.co2_kg.sum()) * tshirt_kg, 3)
 # Water for the same shirt: the Water Footprint Network's 10,000 L per kg of cotton fabric (mostly growing the cotton).
@@ -178,15 +276,17 @@ WFN_COTTON_L_PER_KG = 10_000
 facts["tshirt_water_litres"] = round(WFN_COTTON_L_PER_KG * tshirt_kg)
 
 # Frame 7: condition of garments in the "textile waste, not for reuse" stream
-waste = NOR[NOR.Sorted_as == "T_waste"]
-grade = waste["Degree-of-wear (Condition scale, 1-5)"].dropna().astype(int)
+waste_all = NOR[NOR.Sorted_as == "T_waste"]
+waste = waste_all
+grade = waste[COND].dropna().astype(int)
+log("norway", "textile-waste stream, garments with a condition grade", len(waste_all), len(grade))
 labels = {1: "Beyond repair", 2: "Unusable but repairable", 3: "Noticeable wear", 4: "Minor signs of use", 5: "Looks new"}
 cond = grade.value_counts().sort_index()
-tag = waste["Price Tag (0,1)"].dropna()
+tag = waste[TAG].dropna()
 # condition of the garments that still had their price tag on; every one of them was graded, so the column sums to all
-tagged = waste[waste["Price Tag (0,1)"] == 1]["Degree-of-wear (Condition scale, 1-5)"].dropna().astype(int)
-assert len(tagged) == int(tag.sum())
-write("waste_condition.csv", pd.DataFrame({
+tagged = waste[waste[TAG] == 1][COND].dropna().astype(int)
+check(len(tagged) == int(tag.sum()), "norway: some price-tagged waste garments have no condition grade")
+output("waste_condition.csv", pd.DataFrame({
     "grade": cond.index, "label": [labels[g] for g in cond.index], "count": cond.values,
     "per100": (cond.values / cond.sum() * 100).round(1), "wearable": [g >= 4 for g in cond.index],
     "price_tag": tagged.value_counts().reindex(cond.index, fill_value=0).values}))
@@ -195,15 +295,6 @@ facts["waste_wearable_share"] = round(float((grade >= 4).mean()), 3)
 facts["waste_looks_new_share"] = round(float((grade == 5).mean()), 3)
 facts["waste_price_tag_share"] = round(float(tag.mean()), 4)
 
-
-def largest_remainder(counts, total):
-    """Whole numbers proportional to `counts` (a Series) that add up to exactly `total`."""
-    exact = counts / counts.sum() * total
-    out = exact.astype(int)
-    out[(exact - out).sort_values(ascending=False).index[: total - out.sum()]] += 1
-    return out
-
-
 # Frame 7 icons: the same stream as n_icons garments, by condition and garment type (Product type codes from the dataset
 # README). n_icons is as many garments as it takes for one of them to carry a price tag (1 / tag rate), so the bin's
 # single tagged garment shows the true rate.
@@ -211,19 +302,20 @@ n_icons = round(1 / float(tag.mean()))
 GARMENT = {1: "tee", 2: "tee", 3: "tee", 4: "tee", 26: "sweater", 7: "jacket", 10: "jacket", 11: "jacket", 13: "jacket",
            5: "trousers", 6: "trousers", 8: "dress", 9: "dress"}  # everything else (hats, gloves, baby clothes, ...) = other
 graded = waste.loc[grade.index]
-kind = pd.to_numeric(graded["Product type (#)"], errors="coerce").map(GARMENT).fillna("other")
+kind = graded[KIND].map(GARMENT).fillna("other")
 per_grade = largest_remainder(cond, n_icons)
 icons = []
 for g, n in per_grade.items():
     for k, c in largest_remainder(kind[grade == g].value_counts(), int(n)).items():
         if c:
             icons.append({"grade": g, "garment": k, "count": int(c)})
-write("waste_icons.csv", pd.DataFrame(icons))
+output("waste_icons.csv", pd.DataFrame(icons))
 facts["waste_price_tag_grade"] = int(tagged.mode().iloc[0])  # the condition most price-tagged garments were in
 
 # Frame 6: how many garments are simple enough for fibre-to-fibre recycling (sequential filters)
-num = lambda c: pd.to_numeric(NOR[c], errors="coerce").fillna(0)
-known = NOR[NOR["Number of fibre (1+)"].notna() & NOR["Number of Layers (1+)"].notna()].copy()
+num = lambda c: NOR[c].fillna(0)
+known = NOR[NOR[NFIB].notna() & NOR[NLAY].notna()].copy()
+log("norway", "recycling funnel: garments with known fibre and layer counts", len(NOR), len(known))
 # hard parts that must be cut off before shredding
 trims = sum(num(c) for c in ["Number of velcro  (0,1+)", "Number of metal buttons  (0,1+)", "Number of plastic buttons  (0,1+)",
                              "Number of metal zippers  (0,1+)", "Number of plastic zippers  (0,1+)",
@@ -232,71 +324,155 @@ trims = sum(num(c) for c in ["Number of velcro  (0,1+)", "Number of metal button
 decor = sum(num(c) for c in ["Sequins (0,1)", "Number of pearls (0,1+)", "Membrane (0,1)", "Reflector (0,1+)",
                              "All over printed (0,1)", [c for c in NOR.columns if c.startswith("Print >")][0]]).loc[known.index]
 steps = [("All garments", pd.Series(True, index=known.index)),
-         ("Single fibre (no blends)", known["Number of fibre (1+)"] == 1)]
-steps.append(("One layer", steps[-1][1] & (known["Number of Layers (1+)"] == 1)))
+         ("Single fibre (no blends)", known[NFIB] == 1)]
+steps.append(("One layer", steps[-1][1] & (known[NLAY] == 1)))
 steps.append(("No zips, buttons, rivets or velcro", steps[-1][1] & (trims == 0)))
 steps.append(("No sequins, membranes or big prints", steps[-1][1] & (decor == 0)))
-write("recycling_funnel.csv", pd.DataFrame({
-    "step": [s for s, _ in steps], "count": [int(m.sum()) for _, m in steps],
-    "per100": [round(m.sum() / len(known) * 100, 1) for _, m in steps]}))
+counts = pd.Series([int(m.sum()) for _, m in steps])
+# whole garments out of 100: largest remainder over what each sieve removes (and what passes), so they add up to 100
+removed = pd.concat([-counts.diff().iloc[1:], counts.iloc[[-1]]]).reset_index(drop=True)
+removed_100 = largest_remainder(removed, 100)
+left_100 = [100 - int(removed_100.iloc[:i].sum()) for i in range(len(steps))]
+output("recycling_funnel.csv", pd.DataFrame({
+    "step": [s for s, _ in steps], "count": counts.values,
+    "per100": [round(m.sum() / len(known) * 100, 1) for _, m in steps], "left_of100": left_100}))
 facts["recyclable_share"] = round(float(steps[-1][1].mean()), 3)
 facts["recycling_funnel_garments"] = int(len(known))  # funnel denominator (fibre + layer count known)
 
-# ---------------------------------------------------------------- Sweden
+# ================================================================ Sweden
+print("Sweden")
 # "Where donations go" uses the sorting plant only: stations 1-2 are Wargön Innovation, which sorts donated textiles.
 # Station 3 is Myrorna's shops labelling stock they resell themselves (97% "Reuse"), not a sample of donations, and
-# pooling it in would make donations look more local than they are (60/32/7/1 instead of 49/41/9/2).
+# pooling it in would make donations look more local than they are.
 sw = pd.read_csv(os.path.join(RAW, "sweden", "zenodo_labels.csv"), keep_default_na=False)
-sw = sw[~sw.usage.isin(["", "None"])]
+require(sw, ["path", "station", "usage"], "sweden")
+n0 = len(sw)
+sw = sw.drop_duplicates(subset="path")
+log("sweden", "drop duplicate annotation files", n0, len(sw))
+n0 = len(sw)
+sw = sw[sw.station != ""]
+log("sweden", "drop annotations with no station in their path", n0, len(sw))
+n0 = len(sw)
+sw["usage"] = sw.usage.str.strip()
+sw = sw[~sw.usage.isin(["", "None", "none", "nan"])]
+log("sweden", "drop garments with no destination label", n0, len(sw))
 fix = {"rcycle": "Recycle"}  # typo; case also varies ("reuse", "Energy Recovery")
+before = sw.usage.copy()
 sw["usage"] = sw.usage.map(lambda u: fix.get(u.lower(), u[:1].upper() + u[1:].lower()))
-usage = Counter(sw[sw.station.isin(["station1", "station2"])].usage)
+log("sweden", "normalise destination labels (case, 'Rcycle' typo)", before.nunique(), sw.usage.nunique(),
+    f"{int((before != sw.usage).sum())} labels fixed")
+KNOWN_USAGE = {"Reuse", "Export", "Recycle", "Remake", "Repair", "Energy recovery"}
+check(set(sw.usage) <= KNOWN_USAGE, f"sweden: unexpected destination labels {set(sw.usage) - KNOWN_USAGE}")
+n0 = len(sw)
+plant = sw[sw.station.isin(["station1", "station2"])]
+log("sweden", "keep the sorting plant (stations 1-2), not Myrorna's shops (station 3)", n0, len(plant))
+usage = Counter(plant.usage)
 names = {"Reuse": "Resold in Sweden", "Export": "Exported", "Recycle": "Sent to recycling"}
 order = ["Resold in Sweden", "Exported", "Sent to recycling", "Other"]
 dest = Counter()
 for label, n in usage.items():
     dest[names.get(label, "Other")] += n  # Other = repair, remake, energy recovery
 total = sum(dest.values())
-write("donations.csv", pd.DataFrame({"destination": order, "count": [dest[d] for d in order],
-                                     "per100": [round(dest[d] / total * 100, 1) for d in order]}))
+dcount = pd.Series([dest[d] for d in order], index=order)
+output("donations.csv", pd.DataFrame({"destination": order, "count": dcount.values,
+                                      "per100": [round(dest[d] / total * 100, 1) for d in order],
+                                      "of100": largest_remainder(dcount, 100).values}))
 facts["sweden_items"] = total
 facts["sweden_usage_raw"] = dict(usage.most_common())
 facts["sweden_export_share"] = round(dest["Exported"] / total, 3)
 
-# ---------------------------------------------------------------- Eurostat
+# ================================================================ Eurostat
+print("Eurostat")
 eu = pd.read_csv(os.path.join(RAW, "eurostat", "env_wasgen_textiles.csv"))
-eu = eu[(eu.geo == "EU27_2020") & (eu.unit == "T") & eu.nace_r2.isin(["EP_HH", "C13-C15"])]
-eu = eu.dropna(subset=["OBS_VALUE"])
+require(eu, ["geo", "unit", "nace_r2", "hazard", "waste", "TIME_PERIOD", "OBS_VALUE"], "eurostat")
+n0 = len(eu)
+eu = eu[(eu.geo == "EU27_2020") & (eu.unit == "T") & eu.nace_r2.isin(["EP_HH", "C13-C15"]) & (eu.waste == "W076")
+        & (eu.hazard == "HAZ_NHAZ")]
+log("eurostat", "keep EU27, tonnes, textile waste (W076), households and textile factories", n0, len(eu))
+n0 = len(eu)
+eu = eu.assign(OBS_VALUE=pd.to_numeric(eu.OBS_VALUE, errors="coerce"), TIME_PERIOD=pd.to_numeric(eu.TIME_PERIOD, errors="coerce"))
+eu = eu.dropna(subset=["OBS_VALUE", "TIME_PERIOD"])
+eu = eu[eu.OBS_VALUE >= 0]
+log("eurostat", "drop missing or negative values", n0, len(eu), "households have no 2012/2014 value")
+check(not eu.duplicated(subset=["nace_r2", "TIME_PERIOD"]).any(), "eurostat: more than one value per sector and year")
 eu["sector"] = eu.nace_r2.map({"EP_HH": "Households", "C13-C15": "Textile & clothing factories"})
 eu = eu.rename(columns={"TIME_PERIOD": "year", "OBS_VALUE": "tonnes"})[["sector", "year", "tonnes"]].sort_values(["sector", "year"])
+eu["year"] = eu.year.astype(int)
 base = eu[eu.year == eu.year.min()].set_index("sector").tonnes
+check(len(base) == 2, "eurostat: both sectors need a value in the first year")
 eu["index"] = (eu.tonnes / eu.sector.map(base) * 100).round(1)
-write("eu_textile_waste.csv", eu)
+output("eu_textile_waste.csv", eu)
 last = eu[eu.year == eu.year.max()].set_index("sector")
 facts["eu_years"] = [int(eu.year.min()), int(eu.year.max())]
 facts["eu_households_tonnes_last"] = int(last.loc["Households", "tonnes"])
 facts["eu_households_change"] = round(float(last.loc["Households", "index"] / 100 - 1), 3)
 facts["eu_factories_change"] = round(float(last.loc["Textile & clothing factories", "index"] / 100 - 1), 3)
 
-# ---------------------------------------------------------------- Kaggle (sourced industry figures)
+# ================================================================ Kaggle (sourced industry figures)
+print("Kaggle")
 kg = pd.read_csv(os.path.join(RAW, "kaggle", "fast_fashion_data.csv"))
-SERIES = {
+require(kg, ["metric", "value", "unit", "year", "source"], "kaggle")
+n0 = len(kg)
+kg["metric"] = kg.metric.astype(str).str.strip()
+kg["source"] = kg.source.astype(str).str.strip()
+kg["value"] = pd.to_numeric(kg.value, errors="coerce")
+kg["year"] = pd.to_numeric(kg.year, errors="coerce")
+kg = kg.dropna(subset=["value", "year"])
+kg = kg[kg.source.ne("") & kg.source.ne("nan")]  # only figures that name their source
+kg = kg.drop_duplicates(subset=["metric", "year"])
+log("kaggle", "keep rows with a number, a year and a named source; one per metric and year", n0, len(kg))
+SERIES = {  # (metric prefix, expected source)
     "Garments produced": ("Garments produced globally", "McKinsey"),
-    "US textile waste": ("US textile waste ", "EPA"),
+    "US textile waste": ("US textile waste", "EPA"),
     "Wears per garment": ("Avg times garment worn before discard", "McKinsey"),
 }
 growth = []
-for name, (prefix, _) in SERIES.items():
+for name, (prefix, src) in SERIES.items():
     s = kg[kg.metric.str.startswith(prefix)].sort_values("year")
+    check(len(s) >= 3, f"kaggle: series {prefix!r} has only {len(s)} points")
+    check(set(s.source) == {src}, f"kaggle: {prefix!r} expected source {src}, got {set(s.source)}")
     first = s.value.iloc[0]
     for _, r in s.iterrows():
         growth.append({"series": name, "year": int(r.year), "value": r.value, "unit": r.unit,
                        "index": round(r.value / first * 100, 1), "source": r.source})
-write("growth.csv", pd.DataFrame(growth))
+output("growth.csv", pd.DataFrame(growth))
 pick = lambda m: float(kg.loc[kg.metric == m, "value"].iloc[0])
 facts["wears_2000"] = pick("Avg times garment worn before discard 2000")
 facts["wears_2022"] = pick("Avg times garment worn before discard 2022")
+# Frame 6 context: what the US actually does with its textile waste today (EPA via the Kaggle file)
+us_total, us_recycled, us_landfill = pick("US textile waste 2022"), pick("Textile waste recycled 2022"), pick("Textile waste to landfill 2022")
+facts["us_textile_waste_2022_mt"] = us_total
+facts["us_textile_recycled_share_2022"] = round(us_recycled / us_total, 3)
+facts["us_textile_landfill_share_2022"] = round(us_landfill / us_total, 3)
 
-with open(os.path.join(OUT, "facts.json"), "w", encoding="utf-8") as f:
-    json.dump(facts, f, indent=2)
+# ================================================================ output checks
+print("Checks")
+o = outputs
+for name in ["donations.csv"]:
+    d = o[name]
+    check(d.of100.sum() == 100, f"{name}: of100 adds up to {d.of100.sum()}, not 100")
+    check(abs(d.per100.sum() - 100) < 0.5, f"{name}: per100 adds up to {d.per100.sum()}")
+f = o["recycling_funnel.csv"]
+check(f["count"].is_monotonic_decreasing and f.left_of100.is_monotonic_decreasing, "funnel: a sieve can't add garments")
+check(f.left_of100.iloc[0] == 100, "funnel: must start at 100")
+check(abs(f.left_of100.iloc[-1] - f.per100.iloc[-1]) < 1, "funnel: whole-garment count drifted from the share")
+check(o["waste_icons.csv"]["count"].sum() == n_icons, "waste icons don't add up to the bin size")
+wc = o["waste_condition.csv"]
+check(abs(wc[wc.wearable]["count"].sum() / wc["count"].sum() - facts["waste_wearable_share"]) < 0.001, "wearable share mismatch")
+check(all(len(o["tshirt_stages.csv"].query("material == @m")) == 4 for m in ["cotton", "polyester", "wool"]), "T-shirt stages incomplete")
+for k, v in facts.items():
+    if k.endswith("_share"):
+        check(0 <= v <= 1, f"facts.{k} = {v} is not a share")
+check(abs(facts["sweden_export_share"] * 100 - o["donations.csv"].set_index("destination").loc["Exported", "per100"]) < 0.1, "export share mismatch")
+print("  all checks passed")
+
+# ================================================================ write
+os.makedirs(OUT, exist_ok=True)
+for name, df in outputs.items():
+    df.to_csv(os.path.join(OUT, name), index=False, lineterminator="\n")
+    print(f"{name}: {len(df)} rows")
+pd.DataFrame(LOG).to_csv(os.path.join(OUT, "cleaning_log.csv"), index=False, lineterminator="\n")
+print(f"cleaning_log.csv: {len(LOG)} steps")
+with open(os.path.join(OUT, "facts.json"), "w", encoding="utf-8") as fh:
+    json.dump(facts, fh, indent=2)
 print(json.dumps(facts, indent=2))

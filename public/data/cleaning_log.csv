@@ -1,0 +1,17 @@
+dataset,step,rows_before,rows_after,note
+carbonfact,parse impact scores (6 process files),260,260,0 rows with non-numeric or impossible values dropped
+norway,drop duplicate rows and garment IDs,16464,16464,
+norway,"range-check condition (1-5), price tag (0/1), weight (0-10 kg)",16464,16464,"0 conditions, 0 tags, 0 weights set to missing"
+norway,"normalise fibre names (typos, synonyms, case)",53,38,"1330 labels renamed, 1 non-fibre values dropped"
+norway,cross-check fibre count vs fibre names (layer 1),12281,12044,237 garments list more layer-1 fibres than their fibre count (count covers all layers); not changed
+norway,T-shirts (product type 1) with a valid weight,2536,2536,median 140 g
+norway,"textile-waste stream, garments with a condition grade",6576,6333,
+norway,recycling funnel: garments with known fibre and layer counts,16464,14000,
+sweden,drop duplicate annotation files,32089,32089,
+sweden,drop annotations with no station in their path,32089,32088,
+sweden,drop garments with no destination label,32088,32088,
+sweden,"normalise destination labels (case, 'Rcycle' typo)",10,6,27 labels fixed
+sweden,"keep the sorting plant (stations 1-2), not Myrorna's shops (station 3)",32088,24572,
+eurostat,"keep EU27, tonnes, textile waste (W076), households and textile factories",17124,20,
+eurostat,drop missing or negative values,20,20,households have no 2012/2014 value
+kaggle,"keep rows with a number, a year and a named source; one per metric and year",86,86,

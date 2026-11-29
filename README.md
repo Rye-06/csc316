@@ -7,17 +7,24 @@ more and wearing less → where clothes end up → what you can do.
 **Main message:** much of a garment's footprint is fixed before purchase, and most discarded clothes are still wearable,
 so the most effective thing a shopper can do is wear each piece longer.
 
-| Chapter | Storyboard frame | Status | Component |
-| --- | --- | --- | --- |
-| Hook | 1. One T-shirt, 1,400 L | done (hero) | `src/App.svelte` |
-| I. Making it | 2. Making the fabric | placeholder; draft in `drafts/` | `Placeholder` |
-| | 3. Blends are worse (Sketch 3) | **functional D3** | `src/lib/components/visuals/BlendDiverge.svelte` |
-| II. Buying more | 4. Growth since 2000 + EU waste moved home (Sketch 2) | **functional D3** | `.../GrowthLines.svelte` |
-| III. After you | 5. Where donations go | placeholder | `Placeholder` |
-| | 6. Is recycling the fix? | placeholder | `Placeholder` |
-| | 7. Thrown out, still wearable | placeholder; draft in `drafts/` | `Placeholder` |
-| IV. What you can do | 8. The "so what" receipt | done (HTML) | `src/App.svelte` |
-| | 9. Wear it longer (novel view) | **functional D3** | `.../WearItLonger.svelte` |
+The page follows the data-storytelling arc (lecture 7): **setting** (the hook) → **rising insights** (one question per
+frame, each answer raising the next question, linked at the bottom of every frame) → **aha** → **next steps**. The
+sticky bar draws that arc and moves a dot along it as you scroll.
+
+| Arc stage | Question | Frame | Component | Data |
+| --- | --- | --- | --- | --- |
+| Setting | What does one T-shirt cost? | 1. One T-shirt, 1,400 L (hero) | `src/App.svelte` | Norway (weight), WFN |
+| Rising insights | Which factory step makes the carbon? | 2. Making the fabric (stacked bars that build step by step) | `.../FabricStages.svelte` | Carbonfact |
+| | Does the fibre mix matter? | 3. Blends are worse | `.../BlendDiverge.svelte` | Carbonfact, Norway |
+| | Is it getting worse? | 4. Growth since 2000 + EU waste moved home | `.../GrowthLines.svelte` | Kaggle, Eurostat |
+| | Where do donations go? | 5. Donation tree (100 garments stream down the branches; the export plane flies off) | `.../DonationTree.svelte` | Sweden |
+| | Can recycling fix it? | 6. Recycling sieve (100 garments shaken through four sieves) | `.../RecyclingSieve.svelte` | Norway, Kaggle (EPA) |
+| | What do we throw away? | 7. Thrown out, still wearable | `.../WasteBin.svelte` | Norway |
+| Aha | So what? | 8. The receipt | `src/App.svelte` | Carbonfact, WFN, Norway |
+| Next steps | What can I do? | 9. Wear it longer + checklist | `.../WearItLonger.svelte` | Carbonfact, Kaggle |
+
+Animations play when a frame scrolls into view and respect the OS "reduce motion" setting; add `?motion` to the URL to
+force them on (e.g. on Windows with "Animation effects" off).
 
 Every number on the page comes from the cleaned data; see `public/data/README.md`.
 
@@ -32,30 +39,37 @@ npm run check     # svelte-check / TypeScript
 
 ## CI/CD
 
-- `.github/workflows/ci.yml`: on every PR and push to `main`, runs `npm ci`, `npm run check` and `npm run build`.
+- `.github/workflows/ci.yml`: on every PR and push to `main`, runs `npm ci`, `npm run validate`, `npm run check` and `npm run build`.
 - `.github/workflows/no-ai-attribution.yml`: fails a PR whose title, description or commit messages credit an AI assistant.
 - `.github/workflows/deploy.yml`: on push to `main`, builds and publishes `dist/` to GitHub Pages. One-time setup: repo Settings > Pages > Source = "GitHub Actions".
 
 ## Data pipeline
 
 ```
-bash scripts/pipeline/fetch_all.sh                           # Carbonfact, Norway, Sweden, Eurostat, Kaggle -> data/raw/
-python -I scripts/pipeline/build_data.py data/raw public/data # clean + calculate -> public/data/*.csv, facts.json
+python -I scripts/pipeline/fetch_all.py                       # Carbonfact, Norway, Sweden, Eurostat, Kaggle -> data/raw/
+python -I scripts/pipeline/build_data.py data/raw public/data # schema check, clean, calculate, check -> public/data/
+npm run validate                                              # re-check every output and story number (also in CI)
 ```
 
-Needs Python 3 with pandas. Raw data is git-ignored; the cleaned outputs in `public/data/` are committed.
+Needs Python 3 with pandas (`pip install pandas truststore`). `fetch_all.sh` does the same with bash, git and curl.
+Raw data is git-ignored; the cleaned outputs in `public/data/` (including `cleaning_log.csv`) are committed. Carbonfact
+is pinned to release `v.1.1.0` because later versions withdrew the spinning, knitting and assembly values for
+correction; see `public/data/README.md`.
 
 ## Layout
 
 ```
 index.html                         Vite entry
 src/main.ts, App.svelte, app.css   mount, story page (nav, hero, chapters, receipt, footer), global tokens (light + dark)
-src/lib/components/visuals/        BlendDiverge (frame 3), GrowthLines (frame 4), WearItLonger (frame 9)
-src/lib/components/ui/             ChartFrame (responsive svg + margins), VisCard (frame card), Tooltip, Placeholder
+src/lib/components/visuals/        FabricStages (2), BlendDiverge (3), GrowthLines (4), DonationTree (5), RecyclingSieve (6),
+                                   WasteBin (7), WearItLonger (9)
+src/lib/components/ui/             ArcNav (story-arc progress bar), ChartFrame (responsive svg + margins),
+                                   VisCard (frame card: question, message, source, next question), Tooltip, Placeholder
 src/lib/data/types.ts, load.ts     one interface per data file; loads them with d3.csv / d3.json
-src/lib/utils/format.ts            number formatting
-public/data/                       cleaned data + README (sources, method, caveats)
-scripts/pipeline/                  fetch_all.sh, build_data.py
+src/lib/utils/format.ts, inview.ts number formatting; play-on-scroll action and reduced-motion check
+public/data/                       cleaned data + README (sources, pipeline, caveats) + cleaning_log.csv
+scripts/pipeline/                  fetch_all.py (or .sh), fetch_sweden_labels.py, build_data.py
+scripts/validate_data.mjs          output checks (npm run validate)
 drafts/                            two standalone design drafts (frames 2 and 7) + PNG screenshots; not part of the site
 ```
 

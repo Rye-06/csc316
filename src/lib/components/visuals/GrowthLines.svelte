@@ -96,7 +96,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   ({prod.first.year} to {prod.last.year}). Each is now worn <strong>{fmtInt(wears.last.value)} times</strong>, down from {fmtInt(wears.first.value)} in {wears.first.year}.
 </p>
 <p class="sub">
-  Each line starts at 100 in its first year with data. Above the dashed line means growth. US textile waste reached {fmtOne(waste.value)} million tons in {waste.year} ({times(waste.index)} its {firstYear} level).
+  Each line starts at 100 in its first year. Above the dashed line means growth.
 </p>
 
 <ul class="legend" aria-label="Legend">

@@ -17,6 +17,12 @@ import urllib.error
 import urllib.request
 import zlib
 
+try:  # use the OS certificate store when available (pip install truststore)
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 URL = "https://zenodo.org/api/records/12518734/files/circular_fashion_v2.zip/content"
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)

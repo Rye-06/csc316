@@ -4,6 +4,7 @@
   "norway_blend_share": 0.505,
   "fabric_making_share_of_factory_co2": 0.989,
   "sewing_share_of_factory_co2": 0.011,
+  "tshirt_count": 2536,
   "tshirt_weight_kg": 0.14,
   "tshirt_factory_co2_kg": 1.913,
   "tshirt_water_litres": 1400,
@@ -32,5 +33,8 @@
   "eu_households_change": 1.067,
   "eu_factories_change": -0.831,
   "wears_2000": 15.0,
-  "wears_2022": 7.0
+  "wears_2022": 7.0,
+  "us_textile_waste_2022_mt": 17.7,
+  "us_textile_recycled_share_2022": 0.141,
+  "us_textile_landfill_share_2022": 0.667
 }
