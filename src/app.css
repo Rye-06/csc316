@@ -4,7 +4,7 @@
   --card: #fcfcfb;
   --ink: #0b0b0b;
   --muted: #52514e;
-  --faint: #898781;
+  --faint: #6b6963; /* >= 5:1 on --card: it is used for small text */
   --rule: #e1e0d9;
   --axis: #c3c2b7;
   --wash: rgba(11, 11, 11, 0.04);
@@ -39,13 +39,15 @@
   --grade-4: #21a98f;
   --grade-5: #2659c4;
   --bin: #33433d;
-  /* Type scale: at most four sizes and two weights (400, 600) in any one frame.
-     label = axes, legends, notes, tooltips, kickers; body = prose and headlines; title = frame titles; display = big numbers. */
-  --t-label: 0.8rem;
-  --t-body: 1rem;
-  --t-title: 1.25rem;
+  /* Type: one family (--font) everywhere, four sizes and two weights (400, 600) in any one frame.
+     label = axes, legends, notes, tooltips, kickers (the smallest text on the page: 14px);
+     body = prose, headlines and the nav; title = frame titles; display = big numbers. */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-label: 0.875rem;
+  --t-body: 1.0625rem;
+  --t-title: 1.375rem;
   --t-display: 2.5rem;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -130,7 +132,10 @@ svg .domain { display: none; }
 
 /* shared chart text */
 .headline { margin: 0 0 4px; font-size: var(--t-body); }
-strong, b { font-weight: 600; }
+strong, b, th { font-weight: 600; }
+/* form controls and code do not inherit the page font on their own */
+button, input, select, textarea { font: inherit; }
+code, kbd, pre, samp { font-family: var(--font); }
 .sub { margin: 0 0 16px; color: var(--muted); font-size: var(--t-body); }
 .note { margin: 12px 0 0; color: var(--faint); font-size: var(--t-label); }
 details.table { margin-top: 12px; font-size: var(--t-label); color: var(--muted); }

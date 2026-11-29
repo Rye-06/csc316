@@ -84,10 +84,11 @@ reaches the middle of the screen, so the shape doubles as a map of where the sto
   .mark.on { stroke: var(--worse); }
   .dot { fill: var(--worse); stroke: var(--card); stroke-width: 2; }
   ol { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
-  a { display: block; padding: 4px 10px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: var(--t-label); white-space: nowrap; transition: background 200ms, color 200ms; }
-  a.on { background: var(--ink); color: var(--bg); }
+  a { display: block; padding: 6px 12px; border-radius: 999px; color: var(--ink); text-decoration: none; font-size: var(--t-body); white-space: nowrap; }
+  a:hover:not(.on) { background: var(--wash); }
+  a.on { background: var(--ink); color: var(--card); font-weight: 600; }
   a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
   .short { display: none; }
-  @media (max-width: 760px) { .long { display: none; } .short { display: inline; } a { padding: 4px 8px; } svg { width: 80px; } }
+  @media (max-width: 860px) { .arc { width: 100%; margin-left: 0; justify-content: space-between; } ol { order: -1; } .long { display: none; } .short { display: inline; } a { padding: 4px 10px; } svg { width: 80px; } }
   @media (max-width: 400px) { svg { display: none; } }
 </style>

@@ -185,11 +185,16 @@
 
 <style>
   .topnav {
-    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 8px 20px;
-    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule);
+    position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 10px 20px;
+    background: var(--card); border-bottom: 1px solid var(--axis);
   }
-  .brand { font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: var(--t-body); }
-  @media (max-width: 860px) { .brand { display: none; } }
+  .brand { font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; font-size: var(--t-title); }
+  /* narrow: the title gets its own row above the nav, so sections need more room when jumped to */
+  @media (max-width: 860px) {
+    .topnav { padding: 8px 16px; }
+    .brand { width: 100%; font-size: var(--t-body); }
+    :global(.chapter), :global(article[data-frame]), #aha { scroll-margin-top: 104px !important; }
+  }
 
   .loading { max-width: 960px; margin: 80px auto; padding: 0 20px; color: var(--muted); }
   .error { color: var(--worse); }
@@ -230,7 +235,7 @@
   .sowhat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 28px; }
   @media (min-width: 720px) { .sowhat { grid-template-columns: minmax(220px, 2fr) minmax(0, 3fr); } }
   .receipt {
-    background: var(--card); border: 1px solid var(--rule); padding: 20px 22px 28px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    background: var(--card); border: 1px solid var(--rule); padding: 20px 22px 28px; font-variant-numeric: tabular-nums;
     max-width: 300px; justify-self: center; width: 100%; transform: rotate(-1.5deg);
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
   }
@@ -258,5 +263,5 @@
   .footer ul { padding-left: 18px; }
   .footer li { margin-bottom: 6px; }
   .footer td, .footer th { text-align: left !important; }
-  code { font-size: 1em; }
+  code { font-size: 1em; font-weight: 600; }
 </style>

@@ -45,7 +45,7 @@ the way a real sieve works; the counts are the data. Plays when scrolled into vi
 
   // ---------------------------------------------------------------- layout
   let W = $state(640);
-  const wide = $derived(W >= 620);
+  const wide = $derived(W >= 860);
   const COLS = [20, 14, 14, 12, 11]; // narrower each level, like the sketch's shrinking sieves
   const c = $derived(Math.min(wide ? 18 : 15, (W - 8) / 21));
   const bands = $derived.by(() => {

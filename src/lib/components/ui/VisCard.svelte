@@ -40,7 +40,7 @@ the answer as a message (title), the chart, then a footer naming the dataset.
     font-size: var(--t-label); font-weight: 600; background: color-mix(in srgb, var(--acc, var(--series-1)) 14%, var(--card));
     color: color-mix(in srgb, var(--acc, var(--series-1)) 80%, var(--ink));
   }
-  .fr { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--acc, var(--series-1)); color: var(--card); font-size: 0.72rem; }
+  .fr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--acc, var(--series-1)); color: var(--card); font-size: var(--t-label); }
   h3 { margin: 0 0 12px; padding-left: 12px; border-left: 4px solid var(--acc, var(--series-1)); font-size: var(--t-title); font-weight: 600; line-height: 1.25; }
   h3 { position: relative; }
   .lock {

@@ -60,7 +60,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 
 <div use:inview={{ enter: () => (shown = true) }}>
   <ChartFrame label="Stacked bars of factory CO2 per {grams} g T-shirt: {bars.map((b) => `${b.material} ${fmtTwo(b.total)} kg, of which sewing ${fmtTwo(b.segs[3].v)} kg`).join('; ')}."
-    height={300} margin={{ top: 26, right: 4, bottom: 30, left: 40 }}>
+    height={300} margin={{ top: 26, right: 4, bottom: 46, left: 40 }}>
     {#snippet children({ width, height })}
       {@const narrow = width < 480}
       {@const noteW = narrow ? 112 : 190}
@@ -89,7 +89,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
         {/each}
         <text class="total" class:on={shown} x={bx + x.bandwidth() / 2} y={y(b.total) - 8} text-anchor="middle"
           style:transition-delay="{1800 + bi * 90}ms">{fmtTwo(b.total)}</text>
-        <text class="mat" x={bx + x.bandwidth() / 2} y={height + 20} text-anchor="middle">{cap(b.material)}</text>
+        <text class="mat" x={bx + x.bandwidth() / 2} y={height + 20 + (narrow && bi % 2 ? 18 : 0)} text-anchor="middle">{cap(b.material)}</text>
       {/each}
       <line class="base" x1="0" x2={width - noteW} y1={height} y2={height} />
 
