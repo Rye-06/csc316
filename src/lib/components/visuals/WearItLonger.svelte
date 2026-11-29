@@ -105,7 +105,7 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
 
 <div class="curve">
   <p class="curve-title">Factory CO₂ per wear (g). Drag the curve.</p>
-  <ChartFrame label="Curve of grams of CO2 per wear against number of wears; it falls steeply over the first 20 wears." aspect={0.24} height={undefined} margin={{ top: 16, right: 16, bottom: 28, left: 44 }}>
+  <ChartFrame label="Curve of grams of CO2 per wear against number of wears; it falls steeply over the first 20 wears." height={180} margin={{ top: 16, right: 16, bottom: 28, left: 44 }}>
     {#snippet children({ width, height })}
       {@const x = scaleLinear().domain([1, MAX]).range([0, width])}
       {@const y = scaleLog().domain([co2g / MAX, co2g]).range([height, 0])}
@@ -124,7 +124,7 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
       <path d={path} class="curve-line" stroke="url(#{uid}-tone)" />
       {#each [facts.wears_2000, facts.wears_2022] as n (n)}
         <line class="ref" x1={x(n)} x2={x(n)} y1={y(co2g / n)} y2={height} />
-        <text class="ref-label" x={x(n) + 4} y={height - 4}>{n === facts.wears_2022 ? "today" : "2000"}</text>
+        <text class="ref-label" x={x(n) + 4} y={height - (n === facts.wears_2000 ? 22 : 4)}>{n === facts.wears_2022 ? "today" : "2000"}</text>
       {/each}
       <line class="now-line" x1={x(wears)} x2={x(wears)} y1="0" y2={height} />
       <circle class="now" cx={x(wears)} cy={y(perCo2)} r="7" />

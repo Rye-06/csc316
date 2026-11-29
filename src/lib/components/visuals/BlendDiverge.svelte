@@ -176,7 +176,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   {#each bars as b (b.key)}
     <figure>
       <figcaption class={b.tint}>{b.title} <span>({b.unit})</span></figcaption>
-      <ChartFrame label="Bar chart of {b.title}: {shown.map((d) => `${d.fabric} ${b.fmt(d[b.key])} ${b.unit}`).join(', ')}." height={240} margin={{ top: 34, right: 8, bottom: 52, left: 44 }}>
+      <ChartFrame label="Bar chart of {b.title}: {shown.map((d) => `${d.fabric} ${b.fmt(d[b.key])} ${b.unit}`).join(', ')}." height={240} margin={{ top: 34, right: 8, bottom: 62, left: 44 }}>
         {#snippet children({ width, height })}
           {@const x = scaleBand<string>().domain(shown.map((d) => d.fabric)).range([0, width]).paddingInner(0.28).paddingOuter(0.1)}
           {@const y = scaleLinear().domain([0, (max(shown, (d) => d[b.key]) ?? 1) * 1.12]).nice().range([height, 0])}
@@ -200,7 +200,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
                 <text class="pct" x={bx + x.bandwidth() / 2} y={by - 22} text-anchor="middle">{fmtPct(d[b.pct])}</text>
               {/if}
               {#each width < 420 ? d.fabric.split(" ") : split(d.fabric) as l, i}
-                <text class="axis-label" x={bx + x.bandwidth() / 2} y={height + 16 + i * 13} text-anchor="middle">{l}</text>
+                <text class="axis-label" x={bx + x.bandwidth() / 2} y={height + 17 + i * 17} text-anchor="middle">{l}</text>
               {/each}
             </g>
           {/each}
@@ -266,7 +266,8 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 
   .band { fill: transparent; transition: fill 150ms; }
   .band.on { fill: var(--wash); }
-  .fabric { font-weight: 600; pointer-events: none; }
+  /* the halo keeps the zero line from striking through the names that sit on it */
+  .fabric { font-weight: 600; pointer-events: none; paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
   .panel-title { font-weight: 600; }
   .zero { stroke: var(--muted); stroke-width: 1.5; }
   .axis { stroke: var(--axis); }

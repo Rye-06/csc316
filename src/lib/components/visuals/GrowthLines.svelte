@@ -111,7 +111,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
 
 <div class="layout">
   <div class="main" bind:clientWidth={mainWidth}>
-    <ChartFrame height={mainWidth < 520 ? 320 : undefined} label="Line chart of growth since {firstYear}: garments produced rise to {fmtInt(prod.last.index)}, US textile waste to {fmtInt(waste.index)}, wears per garment fall to {fmtInt(wears.last.index)}." aspect={0.62} margin={{ top: 28, right: 128, bottom: 32, left: 44 }}>
+    <ChartFrame height={mainWidth < 520 ? 320 : undefined} label="Line chart of growth since {firstYear}: garments produced rise to {fmtInt(prod.last.index)}, US textile waste to {fmtInt(waste.index)}, wears per garment fall to {fmtInt(wears.last.index)}." aspect={0.62} margin={{ top: 28, right: 160, bottom: 32, left: 44 }}>
       {#snippet children({ width, height })}
         {@const x = scaleLinear().domain(extent(years) as [number, number]).range([0, width])}
         {@const y = scaleLinear().domain([0, (max(data, (d) => d.index) ?? 100) * 1.05]).nice().range([height, 0])}
@@ -149,7 +149,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
             <line class="leader" class:shown={drawn} x1={x(end.year) + 6} x2={width + 6} y1={y(end.index)} y2={ends[si]} />
             <g transform="translate({width + 10},{ends[si]})" class="end" class:shown={drawn}>
               <text dy="-0.2em" class="end-name" style:fill="color-mix(in srgb, {s.color} 65%, var(--ink))">{s.label}</text>
-              <text dy="1.05em" class="end-val">{times(end.index)} · {fmtNum(end.value)} {unitOf(s.key)}</text>
+              <text dy="1.05em" class="end-val">{times(end.index)} · {fmtNum(end.value)} {mainWidth < 520 ? unitOf(s.key).replace(" garments", "") : unitOf(s.key)}</text>
             </g>
           </g>
         {/each}
