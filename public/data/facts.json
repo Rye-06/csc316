@@ -8,6 +8,10 @@
   "tshirt_weight_kg": 0.14,
   "tshirt_factory_co2_kg": 1.913,
   "tshirt_water_litres": 1400,
+  "tshirt_blue_water_share": 0.326,
+  "tshirt_blue_water_litres": 456,
+  "tshirt_adult_cotton_weight_kg": 0.158,
+  "tshirt_adult_cotton_count": 958,
   "waste_garments_graded": 6333,
   "waste_wearable_share": 0.689,
   "waste_looks_new_share": 0.307,
@@ -32,9 +36,10 @@
   "eu_households_tonnes_last": 1240000,
   "eu_households_change": 1.067,
   "eu_factories_change": -0.831,
-  "wears_2000": 15.0,
-  "wears_2022": 7.0,
-  "us_textile_waste_2022_mt": 17.7,
-  "us_textile_recycled_share_2022": 0.141,
-  "us_textile_landfill_share_2022": 0.667
+  "wears_decline_share": 0.36,
+  "wears_reference": 7,
+  "us_textile_year": 2018,
+  "us_textile_waste_mtons": 17.03,
+  "us_textile_recycled_share": 0.147,
+  "us_textile_landfill_share": 0.664
 }

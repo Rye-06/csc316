@@ -14,4 +14,3 @@ sweden,"normalise destination labels (case, 'Rcycle' typo)",10,6,27 labels fixed
 sweden,"keep the sorting plant (stations 1-2), not Myrorna's shops (station 3)",32088,24572,
 eurostat,"keep EU27, tonnes, textile waste (W076), households and textile factories",17124,20,
 eurostat,drop missing or negative values,20,20,households have no 2012/2014 value
-kaggle,"keep rows with a number, a year and a named source; one per metric and year",86,86,

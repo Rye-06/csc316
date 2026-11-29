@@ -19,8 +19,8 @@ the way a real sieve works; the counts are the data. Plays when scrolled into vi
   const SIEVES = [
     { q: "One fibre only?", caught: "blends", why: "Mixed fibres can't be separated again." },
     { q: "One layer?", caught: "lined or padded", why: "Linings and padding are a second material." },
-    { q: "No zips, buttons or rivets?", caught: "hard parts", why: "Metal and plastic parts jam the shredder." },
-    { q: "No sequins, membranes or big prints?", caught: "coated or decorated", why: "They contaminate the recycled fibre." },
+    { q: "No zips, buttons, rivets or velcro?", caught: "hard parts", why: "Metal and plastic parts must come off before shredding." },
+    { q: "No sequins, membranes or big prints?", caught: "coated or decorated", why: "They can contaminate the recycled fibre. Also pearls, reflectors and all-over prints." },
   ];
   const TEE = "M8 3 4.5 4.5 1.5 9 4.5 10.8 6 9.6V21h12V9.6l1.5 1.2L22.5 9 19.5 4.5 16 3c-1.6 2.2-6.4 2.2-8 0Z";
 
@@ -103,9 +103,9 @@ the way a real sieve works; the counts are the data. Plays when scrolled into vi
 </script>
 
 <p class="headline">
-  Only <strong>{left[4]} in 100</strong> garments are simple enough to recycle into new fibre.
+  Only <strong>{left[4]} in 100</strong> sampled garments are simple enough to recycle into new fibre.
 </p>
-<p class="sub">Run 100 thrown-out garments through the four checks a fibre-to-fibre recycler needs.</p>
+<p class="sub">Run 100 discarded garments through the four checks a fibre-to-fibre recycler needs.</p>
 
 <div class="stage" bind:clientWidth={W} use:inview={{ enter: () => goTo(4), threshold: 0.25 }}>
   <svg width={W} height={H} viewBox="0 0 {W} {H}" role="img"
@@ -126,7 +126,7 @@ the way a real sieve works; the counts are the data. Plays when scrolled into vi
       <!-- labels: the question on the left, the result on the right (stacked above on narrow screens) -->
       {#if isTray}
         <text class="q tray-q" class:on={step === 4} x={wide ? cx - B.w / 2 - 16 : cx} y={wide ? B.base - (B.rows * c) / 2 : B.top - 8}
-          text-anchor={wide ? "end" : "middle"} dy="0.35em">Recyclable into new fibre</text>
+          text-anchor={wide ? "end" : "middle"} dy="0.35em">Simple enough for new fibre</text>
         <text class="res" class:on={step === 4} x={wide ? cx + B.w / 2 + 16 : cx} y={B.base - (B.rows * c) / 2} dy="0.35em"
           style:display={wide ? null : "none"}><tspan class="n good">{left[4]}</tspan> of 100</text>
       {:else}
@@ -167,8 +167,8 @@ the way a real sieve works; the counts are the data. Plays when scrolled into vi
 </div>
 
 <p class="today">
-  <strong>And today?</strong> In the US, {Math.round(facts.us_textile_recycled_share_2022 * 100)}% of textile waste was
-  recycled in 2022, in any form. {Math.round(facts.us_textile_landfill_share_2022 * 100)}% went to landfill.
+  <strong>And in practice?</strong> In the US, {Math.round(facts.us_textile_recycled_share * 100)}% of textile waste was
+  recycled in {facts.us_textile_year} (EPA's latest year), in any form. {Math.round(facts.us_textile_landfill_share * 100)}% went to landfill.
 </p>
 
 {#if tip}
@@ -191,7 +191,9 @@ the way a real sieve works; the counts are the data. Plays when scrolled into vi
   </table>
   <p>Norway post-consumer garments (Zenodo 20440761): {fmtInt(facts.recycling_funnel_garments)} of {fmtInt(facts.norway_garments)} had
     fibre and layer counts recorded; the other {fmtInt(facts.norway_garments - facts.recycling_funnel_garments)} are left out. Hard parts = zips,
-    buttons, rivets or velcro; decorations = sequins, pearls, membranes, reflectors, all-over or large (&gt;100 cm²) prints.</p>
+    buttons, rivets or velcro; decorations = sequins, pearls, membranes, reflectors, all-over or large (&gt;100 cm²) prints. Blank trim or decoration
+    fields count as none, and inconsistent fibre counts are kept, so {left[4]} is a slightly high estimate (either stricter rule gives about 21). The reasons for each check are
+    general recycling guidance, not from this dataset.</p>
 </details>
 
 <style>

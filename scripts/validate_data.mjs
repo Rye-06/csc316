@@ -44,6 +44,7 @@ check(near(1 - sewing, facts.fabric_making_share_of_factory_co2, 0.001), "facts.
 const cottonShirt = sum(st.filter((r) => r.material === "cotton"), "co2_kg") * facts.tshirt_weight_kg;
 check(near(cottonShirt, facts.tshirt_factory_co2_kg, 0.01), "receipt CO2 (facts) vs cotton bar in frame 2");
 check(facts.tshirt_water_litres === Math.round(10000 * facts.tshirt_weight_kg), "T-shirt water = 10,000 L/kg x weight");
+check(near(facts.tshirt_blue_water_litres / facts.tshirt_water_litres, facts.tshirt_blue_water_share, 0.001), "blue water litres vs share");
 
 // frame 3: blends vs cotton
 const bl = T["blends.csv"], cot = bl.find((r) => r.fabric === "100% cotton");
@@ -54,7 +55,7 @@ const dn = T["donations.csv"];
 check(sum(dn, "of100") === 100, `donations: dots add up to ${sum(dn, "of100")}, not 100`);
 check(near(sum(dn, "per100"), 100, 0.5), "donations: per100 adds up to 100");
 check(sum(dn, "count") === facts.sweden_items, "donations: counts add up to facts.sweden_items");
-const exp = dn.find((r) => r.destination === "Exported");
+const exp = dn.find((r) => r.destination === "Export for reuse");
 check(near(exp.count / facts.sweden_items, facts.sweden_export_share, 0.001), "facts.sweden_export_share vs donations.csv");
 for (const r of dn) check(Math.abs(r.of100 - r.per100) < 1, `donations: ${r.destination} dots ${r.of100} drift from ${r.per100}%`);
 
@@ -88,7 +89,8 @@ for (const r of wc) {
 // frame 4: growth + EU
 const gr = T["growth.csv"];
 const wears = gr.filter((r) => r.series === "Wears per garment");
-check(wears[0].value === facts.wears_2000 && wears.at(-1).value === facts.wears_2022, "wears per garment 2000 / 2022 vs growth.csv");
+check(near(1 - wears.at(-1).value / wears[0].value, facts.wears_decline_share, 0.001), "wears decline vs growth.csv");
+check(gr.filter((r) => r.series === "US textile waste").at(-1).value === facts.us_textile_waste_mtons, "US textile waste last year vs facts");
 for (const s of new Set(gr.map((r) => r.series))) check(gr.find((r) => r.series === s).index === 100, `growth: ${s} starts at 100`);
 const eu = T["eu_textile_waste.csv"], hh = eu.filter((r) => r.sector === "Households");
 check(hh.at(-1).tonnes === facts.eu_households_tonnes_last, "EU households last year vs facts");

@@ -1,6 +1,6 @@
 <!-- Sketch 3 / storyboard frame 3: blends vs pure fibres (diverging arrows + bars). Data: Carbonfact, 1 kg woven fabric.
-Top: one row per fabric, two panels (CO2, water scarcity). Arrow starts at the 100% cotton line; its AREA = % change
-(length and thickness both grow with the square root), red = worse, green = better, gray dot = about the same (within ±2%).
+Top: one row per fabric, two panels (CO2, water scarcity). Arrow starts at the 100% cotton line; its LENGTH = % change
+(linear scale, constant thickness), red = worse, green = better, gray dot = about the same (within ±2%).
 A fabric within ±2% on both measures (95/5 stretch cotton) is named in the text, not charted. Figures are the pipeline's full
 factory chain with material losses.
 Right column: how common the fibre mix is in the Norway post-consumer data (circle area = garments counted).
@@ -8,7 +8,7 @@ Bottom: absolute footprint per kg of fabric, one bar per fabric in the same colo
 Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it down by factory step.
 -->
 <script lang="ts">
-  import { scaleLinear, scaleBand, scaleSqrt, scaleRadial, max } from "d3";
+  import { scaleLinear, scaleBand, scaleSqrt, max } from "d3";
   import ChartFrame from "../ui/ChartFrame.svelte";
   import Tooltip from "../ui/Tooltip.svelte";
   import { fmtInt, fmtOne, fmtTwo, fmtPct } from "../../utils/format";
@@ -37,6 +37,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   const similar = $derived(rows.filter(isSimilar));
   const shown = $derived(rows.filter((d) => !isSimilar(d)));
   const others = $derived(shown.filter((d) => d.fabric !== baseline.fabric));
+  const charted = $derived([baseline, ...others]); // the baseline row gives the Norway counts their reference
   const score = (d: Row) => d.co2_pct + d.water_pct;
   const worst = $derived(others.reduce((a, b) => (score(b) > score(a) ? b : a)));
   const stepsOf = (fabric: string) => steps.filter((s) => s.fabric === fabric);
@@ -47,11 +48,11 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   const hoveredRow = $derived(rows.find((d) => d.fabric === hovered));
 
   const panels = [
-    { key: "co2_pct", title: "CO₂", tint: "t-co2" },
+    { key: "co2_pct", title: "CO₂e", tint: "t-co2" },
     { key: "water_pct", title: "Water scarcity", tint: "t-water" },
   ] as const;
   const bars = [
-    { key: "co2_kg", pct: "co2_pct", title: "CO₂ per kg", unit: "kg CO₂e", fmt: fmtOne, tint: "t-co2" },
+    { key: "co2_kg", pct: "co2_pct", title: "CO₂e per kg", unit: "kg CO₂e", fmt: fmtOne, tint: "t-co2" },
     { key: "water_m3", pct: "water_pct", title: "Water scarcity per kg", unit: "m³ world-eq", fmt: fmtTwo, tint: "t-water" },
   ] as const;
 
@@ -67,38 +68,39 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
   }
 
-  // Arrow from the zero line, the same shape at every size, so its AREA (not its length) is proportional to |% change|:
-  // the length comes from a radial (square-root) scale and the shaft and head thicken with it.
+  // Arrow from the zero line; its length is proportional to |% change| (linear scale), its thickness is constant.
+  const HALF = 9; // half the arrowhead's width
   function arrow(x0: number, cy: number, len: number, dir: number) {
-    const s = len * 0.06, w = len * 0.16, neck = x0 + dir * len * 0.7, tip = x0 + dir * len;
+    const s = 3.5, w = HALF, neck = x0 + dir * Math.max(0, len - 13), tip = x0 + dir * len;
     return `M${x0},${cy - s}H${neck}V${cy - w}L${tip},${cy}L${neck},${cy + w}V${cy + s}H${x0}Z`;
   }
 </script>
 
 <p class="headline">
-  Blends are no middle ground. <strong>{worst.fabric}</strong> has <strong>{fmtPct(worst.co2_pct)} CO₂</strong>
-  and <strong>{fmtPct(worst.water_pct)} water scarcity</strong> versus {baseline.fabric}.
+  <strong>{worst.fabric}</strong> is no middle ground. It has <strong>{fmtPct(worst.co2_pct)} CO₂e</strong>
+  and <strong>{fmtPct(worst.water_pct)} water scarcity</strong> versus 100% cotton, and {fmtPct(worst.co2_vs_polyester_pct)} and
+  {fmtPct(worst.water_vs_polyester_pct)} versus 100% polyester.
 </p>
 <p class="sub">
-  It uses {dyeBaths(worst.fabric) === 2 ? "two dye baths" : `${dyeBaths(worst.fabric)} dye bath(s)`}, one for each fibre.
+  The model dyes the blend {dyeBaths(worst.fabric) === 2 ? "in two baths" : `in ${dyeBaths(worst.fabric)} bath(s)`}, one for each fibre.
   {#if similar.length}
     {similar.map((d) => d.fabric).join(" and ")}{similar.every((d) => dyeBaths(d.fabric) === 1) ? ", dyed once," : ""}
-    {similar.length > 1 ? "are" : "is"} within ±{SAME}% of {baseline.fabric} and not charted.
+    {similar.length > 1 ? "are" : "is"} within ±{SAME}% of {baseline.fabric} and not charted, so not every blend is worse.
   {/if}
-  Per 1 kg of woven fabric.
+  Factory steps only, per 1 kg of woven fabric: making the fibre is not included and could change the ranking.
 </p>
 
 <ul class="legend" aria-label="Legend">
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(1, 7, 28, 1)} class="h-worse" /></svg>Worse</li>
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(29, 7, 28, -1)} class="h-better" /></svg>Better</li>
-  {#if others.some((d) => tone(d.co2_pct) === "same" || tone(d.water_pct) === "same")}
-    <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="h-same" /></svg>Same (±{SAME}%)</li>
+  {#if charted.length}
+    <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="h-same" /></svg>Baseline or same (±{SAME}%)</li>
   {/if}
-  <li class="muted">Bigger arrow = bigger change</li>
+  <li class="muted">Longer arrow = bigger change</li>
 </ul>
 
-<ChartFrame label="Diverging arrows: percent change in CO2 and water scarcity versus {baseline.fabric} for {others.map((d) => `${d.fabric} (CO2 ${fmtPct(d.co2_pct)}, water ${fmtPct(d.water_pct)})`).join('; ')}."
-  height={64 + others.length * 76 + 34} margin={{ top: 56, right: 4, bottom: 34, left: 0 }}>
+<ChartFrame label="Diverging arrows: percent change in CO2e and water scarcity versus {baseline.fabric} for {others.map((d) => `${d.fabric} (CO2e ${fmtPct(d.co2_pct)}, water ${fmtPct(d.water_pct)})`).join('; ')}."
+  height={64 + charted.length * 76 + 34} margin={{ top: 56, right: 4, bottom: 34, left: 0 }}>
   {#snippet children({ width, height })}
     {@const narrow = width < 560}
     {@const labelW = narrow ? 0 : 150}
@@ -108,16 +110,16 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     {@const panelW = (width - labelW - countW - gap * 2) / 2}
     {@const zero = panelW / 2}
     {@const lim = max(others, (d) => Math.max(Math.abs(d.co2_pct), Math.abs(d.water_pct))) || 1}
-    {@const len = scaleRadial().domain([0, lim]).range([0, zero - (narrow ? 6 : 46)])}
-    {@const row = scaleBand<string>().domain(others.map((d) => d.fabric)).range([0, height]).paddingInner(0.12)}
+    {@const len = scaleLinear().domain([0, lim]).range([0, zero - (narrow ? 6 : 46)])}
+    {@const row = scaleBand<string>().domain(charted.map((d) => d.fabric)).range([0, height]).paddingInner(0.12)}
     {@const rMax = Math.min(row.bandwidth() / 2 - 4, narrow ? 16 : 24)}
     {@const r = scaleSqrt().domain([0, max(rows, (d) => d.n_norway) || 1]).range([0, rMax])}
     {@const countX = labelW + panelW * 2 + gap * 2}
 
     <!-- row bands double as hit targets: hovering a fabric anywhere in its row focuses it -->
-    {#each others as d (d.fabric)}
+    {#each charted as d (d.fabric)}
       <rect class="band" class:on={hovered === d.fabric} x="0" y={row(d.fabric)} width={width} height={row.bandwidth()} rx="6"
-        role="img" aria-label="{d.fabric}: CO2 {fmtPct(d.co2_pct)}, water scarcity {fmtPct(d.water_pct)} versus {baseline.fabric}"
+        role="img" aria-label="{d.fabric}: CO2e {fmtPct(d.co2_pct)}, water scarcity {fmtPct(d.water_pct)} versus {baseline.fabric}"
         onpointerenter={(e) => enter(d, e)} onpointermove={move} onpointerleave={leave} />
       <text class="fabric" x={narrow ? 4 : 10} y={(row(d.fabric) ?? 0) + (narrow ? 14 : row.bandwidth() / 2)} dy={narrow ? null : "0.35em"}>{d.fabric}</text>
     {/each}
@@ -125,12 +127,12 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     {#each panels as p, pi (p.key)}
       {@const px = labelW + pi * (panelW + gap)}
       <g transform="translate({px},0)">
-        <text class="panel-title {p.tint}" x={zero} y="-36" text-anchor="middle">{narrow ? (pi ? "Water" : "CO₂") : p.title}</text>
+        <text class="panel-title {p.tint}" x={zero} y="-36" text-anchor="middle">{narrow ? (pi ? "Water" : "CO₂e") : p.title}</text>
         <text class="axis-label" x={zero - 5} y="-16" text-anchor="end">← less</text>
         <text class="axis-label" x={zero + 5} y="-16">more →</text>
         <line class="zero" x1={zero} x2={zero} y1="-6" y2={height} />
 
-        {#each others as d (d.fabric)}
+        {#each charted as d (d.fabric)}
           {@const v = d[p.key]}
           {@const cy = (row(d.fabric) ?? 0) + row.bandwidth() / 2 + shift}
           {@const dir = Math.sign(v)}
@@ -143,7 +145,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
             {:else}
               <path d={arrow(zero, cy, L, dir)} class="arrow h-{t}" />
               {#if narrow}
-                <text class="val" x={zero + (dir * L) / 2} y={cy - L * 0.16 - 6} text-anchor="middle">{fmtPct(v)}</text>
+                <text class="val" x={zero + (dir * L) / 2} y={cy - HALF - 5} text-anchor="middle">{fmtPct(v)}</text>
               {:else}
                 <text class="val" x={zero + dir * (L + 6)} y={cy} dy="0.35em" text-anchor={dir > 0 ? "start" : "end"}>{fmtPct(v)}</text>
               {/if}
@@ -156,13 +158,14 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     <text class="axis-label" x={labelW + panelW * 1.5 + gap} y={height + 32} text-anchor="middle" style:display={narrow ? "none" : null}>0 = {baseline.fabric}</text>
 
     <g transform="translate({countX},0)">
-      <text class="panel-title" x={countW / 2} y="-36" text-anchor="middle">{narrow ? "Norway" : "In Norway"}</text>
+      <text class="panel-title" x={countW / 2} y="-36" text-anchor="middle">{narrow ? "Norway" : "Seen in Norway"}</text>
       <text class="axis-label" x={countW / 2} y="-16" text-anchor="middle">garments</text>
-      {#each others as d (d.fabric)}
+      {#each charted as d (d.fabric)}
         {@const cy = (row(d.fabric) ?? 0) + row.bandwidth() / 2 + shift}
         <g class="mark" class:dim={hovered && hovered !== d.fabric}>
           <circle cx={narrow ? countW / 2 : rMax + 4} cy={narrow ? cy - 8 : cy} r={r(d.n_norway)} class="count" />
           <text class="val" x={narrow ? countW / 2 : rMax * 2 + 14} y={narrow ? cy + rMax : cy} dy="0.35em" text-anchor={narrow ? "middle" : "start"}>{fmtInt(d.n_norway)}</text>
+          {#if !d.fabric.startsWith("100%")}<text class="axis-label" x={narrow ? countW / 2 : rMax * 2 + 14} y={narrow ? cy + rMax : cy} dy="1.6em" text-anchor={narrow ? "middle" : "start"}>any ratio</text>{/if}
         </g>
       {/each}
     </g>
@@ -213,9 +216,14 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="url(#{uid}-hatch)" /></svg><span class="n-worse">Worse</span>
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar better" /></svg><span class="n-better">Better</span>
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar base" /></svg>{baseline.fabric} (dashed line) or within ±{SAME}%.
-  Water scarcity counts each litre by local shortage. Source: Carbonfact, world average, with factory losses. Norway counts any cotton/polyester mix.
+
 </p>
 </details>
+<p class="note-text">
+  Water scarcity weights each litre by how short of water the place using it is (m³ world-eq), so it differs from the litres in frame 1.
+  Carbonfact v1.1.0 world averages with factory losses. Norway = garments with that shell fabric, knit and woven; the poly-cotton count is any
+  mix, not only 65/35. <strong>Provisional:</strong> the two dye baths are a modelling assumption, and Carbonfact has since withdrawn its spinning values for correction.
+</p>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -237,14 +245,14 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
         <tr><td>{s.step}</td><td>{fmtOne(s.co2_kg)} kg</td></tr>
       {/each}
     </tbody></table>
-    <div class="tt-dim">{fmtInt(d.n_norway)} garments in Norway with this mix</div>
+    <div class="tt-dim">{fmtInt(d.n_norway)} garments in the Norway data with this fibre mix{d.fabric.startsWith("100%") ? "" : " (any ratio)"}</div>
   {/if}
 </Tooltip>
 
 <details class="table">
   <summary>Show the numbers</summary>
   <table>
-    <thead><tr><th>Fabric</th><th>CO₂ (kg/kg)</th><th>vs {baseline.fabric}</th><th>Water scarcity (m³/kg)</th><th>vs {baseline.fabric}</th><th>Garments in Norway</th></tr></thead>
+    <thead><tr><th>Fabric</th><th>CO₂e (kg/kg)</th><th>vs {baseline.fabric}</th><th>Water scarcity (m³/kg)</th><th>vs {baseline.fabric}</th><th>Norway garments (blends: any ratio)</th></tr></thead>
     <tbody>
       {#each rows as d (d.fabric)}
         <tr><td>{d.fabric}</td><td>{fmtTwo(d.co2_kg)}</td><td>{fmtPct(d.co2_pct)}</td><td>{fmtTwo(d.water_m3)}</td><td>{fmtPct(d.water_pct)}</td><td>{fmtInt(d.n_norway)}</td></tr>
@@ -283,6 +291,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .val { font-weight: 600; font-variant-numeric: tabular-nums; }
   .count { fill: var(--bar); stroke: var(--card); stroke-width: 2; }
 
+  .note-text { margin: 12px 0 0; color: var(--faint); font-size: var(--t-label); }
   .more { margin-top: 16px; }
   .more summary { cursor: pointer; font-size: var(--t-label); color: var(--muted); font-weight: 600; }
   .bars { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 24px; margin-top: 20px; }

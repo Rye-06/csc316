@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Download the five raw datasets into data/raw/ (git-ignored). Then: python -I scripts/pipeline/build_data.py data/raw public/data
+# Download the four raw datasets into data/raw/ (git-ignored). Then: python -I scripts/pipeline/build_data.py data/raw public/data
 # Uses the system curl on Windows (schannel) because Git Bash's curl can't verify ec.europa.eu's certificate.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 CURL=curl; [ -x /c/Windows/System32/curl.exe ] && CURL=/c/Windows/System32/curl.exe
-mkdir -p data/raw/{norway,sweden,eurostat,kaggle}
+mkdir -p data/raw/{norway,sweden,eurostat}
 
 # 1. Carbonfact open LCA database (impact scores per process), pinned to release v.1.1.0: later versions took the
 #    spinning, knitting and textile-assembly scores offline for correction (see fetch_all.py)
@@ -23,7 +23,4 @@ python -I scripts/pipeline/fetch_sweden_labels.py data/raw/sweden
 $CURL -sSL -o data/raw/eurostat/env_wasgen_textiles.csv \
   "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/env_wasgen/A.T+KG_HAB.HAZ_NHAZ..W076./?format=SDMX-CSV&compressed=false"
 
-# 5. Kaggle: The Fast Fashion Industry Dataset 2000-2023 (public, no login needed for this endpoint)
-$CURL -sSL -o data/raw/kaggle/ff.zip "https://www.kaggle.com/api/v1/datasets/download/harshinigande/the-fast-fashion-industry-dataset-2000-2023"
-python -I -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" data/raw/kaggle/ff.zip data/raw/kaggle
 echo "raw data ready in data/raw/"

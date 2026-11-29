@@ -5,13 +5,13 @@ per-wear curve, or -1 / +1) re-slices the shirt and updates the per-wear numbers
 is something you do rather than read. It starts at 1 wear, a solid red shirt; the colour moves to green as wears go up
 (on a log scale, because the early wears change the per-wear footprint the most).
 Numbers: factory CO2e of one cotton T-shirt (Carbonfact chain with material losses x median Norway T-shirt weight) and its
-water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weight); average wears per garment in 2000 and
-2022 (McKinsey, Kaggle dataset).
+water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weight); reference point: 7 wears (Barnardo's survey
+of UK women, 2015). Production only: washing is not included.
 -->
 <script lang="ts">
   import { scaleLinear, scaleLog, scaleBand, line, range, pointer, type ScaleLinear } from "d3";
   import ChartFrame from "../ui/ChartFrame.svelte";
-  import { fmtInt, fmtOne } from "../../utils/format";
+  import { fmtInt, fmtOne, fmtTwo, fmtShare } from "../../utils/format";
   import type { Facts } from "../../data/types";
 
   interface Props { facts: Facts }
@@ -26,15 +26,16 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   // 0% = red (1 wear), 100% = green (MAX wears)
   const green = (n: number) => `color-mix(in oklch, var(--better) ${Math.round((Math.log(n) / Math.log(MAX)) * 100)}%, var(--worse))`;
 
+  const ref = $derived(facts.wears_reference);
   const presets = $derived([
-    { n: facts.wears_2022, label: `${facts.wears_2022} wears`, note: "today" },
-    { n: facts.wears_2000, label: `${facts.wears_2000} wears`, note: "2000 average" },
-    { n: 52, label: "52 wears", note: "weekly for a year" },
-    { n: 100, label: "100 wears", note: "worn out" },
+    { n: ref, label: `${ref} wears`, note: "UK survey, 2015" },
+    { n: ref * 2, label: `${ref * 2} wears`, note: "twice as often" },
+    { n: 52, label: "52 wears", note: "e.g. weekly for a year" },
+    { n: 100, label: "100 wears", note: "e.g. weekly for two years" },
   ]);
   const perCo2 = $derived(co2g / wears);
   const perWater = $derived(water / wears);
-  const vsToday = $derived(1 - facts.wears_2022 / wears); // saving per wear vs today's average
+  const vsRef = $derived(1 - ref / wears); // saving per wear vs the reference
 
   // T-shirt silhouette in a 200 x 220 box
   const SHIRT = "M62,12 L84,4 Q100,22 116,4 L138,12 L192,46 L170,84 L150,72 L150,214 L50,214 L50,72 L30,84 L8,46 Z";
@@ -49,11 +50,12 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
 </script>
 
 <p class="headline">
-  Wear it more and each wear carries less.
+  Going from 1 wear to {ref} cuts the footprint per wear by <strong>{fmtShare(1 - 1 / ref)}</strong>. The biggest gains come first.
 </p>
 <p class="sub">
-  One cotton T-shirt ({fmtInt(facts.tshirt_weight_kg * 1000)} g) takes about <strong class="c-co2">{fmtOne(facts.tshirt_factory_co2_kg)} kg CO₂e</strong>
-  and <strong class="c-water">{fmtInt(water)} litres of water</strong> to make. That cost is fixed.
+  One cotton T-shirt ({fmtInt(facts.tshirt_weight_kg * 1000)} g) carries <strong class="c-co2">{fmtTwo(facts.tshirt_factory_co2_kg)} kg of factory CO₂e</strong>
+  and a <strong class="c-water">{fmtInt(water)} L water footprint</strong> (mostly growing the cotton). Both are fixed before the first wear.
+  Production only: washing is not included, and neither is the carbon of growing the cotton.
 </p>
 
 <div class="wear-tone" style:--wear={green(wears)}>
@@ -69,7 +71,7 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
       </g>
       <path d={SHIRT} class="shirt-outline" />
     </svg>
-    <figcaption><span class="chip"></span> = one wear's share</figcaption>
+    <figcaption><span class="chip"></span> = one wear's share ({wears > 10 ? fmtOne(100 / wears) : fmtInt(100 / wears)}%)</figcaption>
   </figure>
 
   <div class="numbers">
@@ -79,21 +81,21 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
       <button onclick={() => step(1)} disabled={wears >= MAX} aria-label="One wear more">+1</button>
     </div>
     <dl>
-      <div><dt class="c-co2">Factory CO₂ per wear</dt><dd><strong class="c-co2">{perCo2 >= 100 ? fmtInt(perCo2) : fmtOne(perCo2)}</strong> g</dd></div>
-      <div><dt class="c-water">Water per wear</dt><dd><strong class="c-water">{perWater >= 100 ? fmtInt(perWater) : fmtOne(perWater)}</strong> L</dd></div>
+      <div><dt class="c-co2">Factory CO₂e per wear</dt><dd><strong class="c-co2">{perCo2 >= 100 ? fmtInt(perCo2) : fmtOne(perCo2)}</strong> g</dd></div>
+      <div><dt class="c-water">Water footprint per wear</dt><dd><strong class="c-water">{perWater >= 100 ? fmtInt(perWater) : fmtOne(perWater)}</strong> L</dd></div>
     </dl>
     <p class="compare">
-      {#if wears > facts.wears_2022}
-        <strong>{Math.round(vsToday * 100)}% less</strong> per wear than today's average of {facts.wears_2022}.
-      {:else if wears < facts.wears_2022}
-        <strong>{Math.round(-vsToday * 100)}% more</strong> per wear than today's average of {facts.wears_2022}.
+      {#if wears > ref}
+        <strong>{Math.round(vsRef * 100)}% less</strong> per wear than at {ref} wears.
+      {:else if wears < ref}
+        <strong>{wears === 1 ? `${ref}×` : `${fmtOne(ref / wears)}×`} as much</strong> per wear as at {ref} wears.
       {:else}
-        Today's average: {facts.wears_2022} wears per garment (it was {facts.wears_2000} in 2000).
+        UK women in a 2015 survey wore the average purchase at most {ref} times.
       {/if}
     </p>
     <label class="slider">
       <span>How many wears?</span>
-      <input type="range" min="1" max={MAX} bind:value={wears} aria-valuetext="{wears} wears, {fmtInt(perCo2)} grams CO2 per wear" />
+      <input type="range" min="1" max={MAX} bind:value={wears} aria-valuetext="{wears} wears, {fmtInt(perCo2)} grams CO2e per wear" />
     </label>
     <div class="presets">
       {#each presets as p (p.n)}
@@ -104,8 +106,8 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
 </div>
 
 <div class="curve">
-  <p class="curve-title">Factory CO₂ per wear (g). Drag the curve.</p>
-  <ChartFrame label="Curve of grams of CO2 per wear against number of wears; it falls steeply over the first 20 wears." height={180} margin={{ top: 16, right: 16, bottom: 28, left: 44 }}>
+  <p class="curve-title">Factory CO₂e per wear (g, log scale). Drag the curve. Water falls the same way.</p>
+  <ChartFrame label="Curve of grams of CO2e per wear against number of wears, on a log scale; it falls steeply over the first 20 wears." height={180} margin={{ top: 16, right: 16, bottom: 28, left: 44 }}>
     {#snippet children({ width, height })}
       {@const x = scaleLinear().domain([1, MAX]).range([0, width])}
       {@const y = scaleLog().domain([co2g / MAX, co2g]).range([height, 0])}
@@ -118,13 +120,13 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
       {#each [10, 100, 1000].filter((t) => t >= co2g / MAX && t <= co2g) as t (t)}
         <g class="tick" transform="translate(0,{y(t)})"><line x1="0" x2={width} /><text x="-8" dy="0.32em" text-anchor="end">{fmtInt(t)}</text></g>
       {/each}
-      {#each [1, 25, 50, 75, 100] as t (t)}
-        <text class="axis-label" x={x(t)} y={height + 18} text-anchor="middle">{t}</text>
+      {#each width < 420 ? [1, 25, 50, 100] : [1, 25, 50, 75, 100] as t (t)}
+        <text class="axis-label" x={x(t)} y={height + 18} text-anchor={t === 100 ? "end" : "middle"}>{t === 100 ? "100 wears" : t}</text>
       {/each}
       <path d={path} class="curve-line" stroke="url(#{uid}-tone)" />
-      {#each [facts.wears_2000, facts.wears_2022] as n (n)}
+      {#each [ref * 2, ref] as n (n)}
         <line class="ref" x1={x(n)} x2={x(n)} y1={y(co2g / n)} y2={height} />
-        <text class="ref-label" x={x(n) + 4} y={height - (n === facts.wears_2000 ? 22 : 4)}>{n === facts.wears_2022 ? "today" : "2000"}</text>
+        <text class="ref-label" x={x(n) + 4} y={height - (n === ref ? 4 : 22)}>{n === ref ? `${ref} wears` : "twice that"}</text>
       {/each}
       <line class="now-line" x1={x(wears)} x2={x(wears)} y1="0" y2={height} />
       <circle class="now" cx={x(wears)} cy={y(perCo2)} r="7" />

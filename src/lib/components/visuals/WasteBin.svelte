@@ -469,7 +469,7 @@ current position and then sent to its slot on the next frame, so the move still 
 
 <p class="note">
   Each garment stands for about {Math.round(facts.waste_garments_graded / N)} graded garments. Wear marks show condition:
-  pilling, a stain, a rip, holes{#if done}; 4–5 count as wearable ({fmtShare(facts.waste_wearable_share)}){/if}.
+  pilling, a stain, a rip, holes. Condition 4–5 of 5 (minor signs of use, or looks new) counts as wearable{#if done}{" "}({fmtShare(facts.waste_wearable_share)}){/if}.
   Percentages come from all {fmtInt(facts.waste_garments_graded)} graded garments; the icons round them to whole garments.
   About 1 in {Math.round(1 / facts.waste_price_tag_share)} still had its price tag on, hence {N} garments and one tag.
 </p>

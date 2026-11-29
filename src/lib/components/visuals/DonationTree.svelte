@@ -1,5 +1,5 @@
 <!-- Storyboard frame 5, "Where donations go". Data: Swedish second-hand sorting plant (Wargön Innovation, stations 1-2),
-where sorters sent each labelled garment (donations.csv). `of100` is the same split as whole garments out of 100
+the destination sorters labelled each garment for (donations.csv): an intention, not a tracked outcome. `of100` is the same split as whole garments out of 100
 (largest remainder, so the dots add up to exactly 100).
 A branching tree: 100 donated garments (dots, 10 x 10) on the left; one ribbon per destination, its thickness = share of
 garments; each destination is a block of dots, one per garment. When the frame scrolls into view the dots stream along
@@ -16,10 +16,10 @@ off, because the data does not follow those garments any further. Hover a branch
   let { data, items }: Props = $props();
 
   const LOOK: Record<string, { short: string; detail: string; cls: string }> = {
-    "Resold in Sweden": { short: "resold in Sweden", detail: "stay in Swedish second-hand shops", cls: "d-local" },
-    "Exported": { short: "exported", detail: "leave the country; the data stops here", cls: "d-export" },
-    "Sent to recycling": { short: "sent to recycling", detail: "too worn to resell", cls: "d-recycle" },
-    "Other": { short: "other", detail: "repaired, remade or burned for energy", cls: "d-other" },
+    "Reuse in Sweden": { short: "sorted for reuse in Sweden", detail: "meant for Swedish second-hand", cls: "d-local" },
+    "Export for reuse": { short: "sorted for export", detail: "meant for reuse abroad; the data stops here", cls: "d-export" },
+    "Recycling": { short: "sorted for recycling", detail: "meant to become material", cls: "d-recycle" },
+    "Other": { short: "other", detail: "repair, remake or energy recovery", cls: "d-other" },
   };
 
   let W = $state(640);
@@ -81,17 +81,17 @@ off, because the data does not follow those garments any further. Hover a branch
       timers.push(setTimeout(() => (run = 2), landAt(99) + 1600));
     }));
   }
-  const exportG = $derived(groups.find((g) => g.destination === "Exported"));
+  const exportG = $derived(groups.find((g) => g.destination === "Export for reuse"));
 
   let tip = $state<{ x: number; y: number; d: string } | null>(null);
   const tipRow = $derived(tip ? groups.find((g) => g.destination === tip!.d) : null);
 </script>
 
 <p class="headline">
-  {#if exportG}About <strong>{Math.round(exportG.of100 / 10)} in 10</strong> donated garments leave the country.{/if}
-  Fewer than half stay in Swedish second-hand shops.
+  {#if exportG}About <strong>{Math.round(exportG.of100 / 10)} in 10</strong> garments at one Swedish plant are sorted for export.{/if}
+  Fewer than half are sorted for reuse in Sweden.
 </p>
-<p class="sub">Follow 100 donated garments through a Swedish sorting plant.</p>
+<p class="sub">Follow 100 donated garments through one Swedish sorting plant. Export means reuse abroad.</p>
 
 <div class="stage" bind:clientWidth={W} use:inview={{ enter: play }}>
   <svg width={W} height={H} viewBox="0 0 {W} {H}" role="img"
@@ -132,10 +132,10 @@ off, because the data does not follow those garments any further. Hover a branch
           <text x={labelX} y={cy} dy="-0.15em"><tspan class="n">{g.of100}</tspan><tspan dx="0.4em" class="what">{g.short}</tspan></text>
           <text class="detail" x={labelX} y={cy} dy="1.2em">{g.detail}</text>
         {:else}
-          <text x={labelX} y={g.top - 6}><tspan class="n">{g.of100}</tspan><tspan dx="0.4em" class="what">{g.short}</tspan></text>
+          <text x={labelX} y={g.top - 6}><tspan class="n">{g.of100}</tspan><tspan dx="0.4em" class="what">{g.short.replace("sorted ", "")}</tspan></text>
         {/if}
       </g>
-      {#if g.destination === "Exported"}
+      {#if g.destination === "Export for reuse"}
         <g class="plane" class:fly={run === 2} style:transform="translate({destX + 10 * c - 4}px,{g.top - 14}px)">
           <path d="M0 6.5 13 4.2 18 0h2.2l-3 4.6 6.3-.5 1.8-2.2H27L25.6 6.5 27 10.9h-1.7l-1.8-2.2-6.3-.5 3 4.6H18l-5-4.2L0 6.5Z" />
         </g>
@@ -146,20 +146,20 @@ off, because the data does not follow those garments any further. Hover a branch
 
 <div class="controls">
   <button onclick={play}>Replay</button>
-  <span class="src">Each dot is one garment out of 100. Thicker branch = more garments.{#if !wide}{" "}Exported garments leave the data: nobody recorded where they end up.{/if}</span>
+  <span class="src">Each dot is one garment out of 100. Thicker branch = more garments.{#if !wide}{" "}Export means reuse abroad; the data does not follow where garments end up.{/if}</span>
 </div>
 
 {#if tip && tipRow}
   <Tooltip x={tip.x} y={tip.y} visible={true}>
     <div class="tt-head">{tipRow.destination}</div>
-    <div><strong>{fmtInt(tipRow.count)}</strong> of {fmtInt(items)} sorted garments ({fmtOne(tipRow.per100)}%)</div>
+    <div><strong>{fmtInt(tipRow.count)}</strong> of {fmtInt(items)} garments sorted ({fmtOne(tipRow.per100)}%)</div>
   </Tooltip>
 {/if}
 
 <details class="table">
   <summary>Show the numbers</summary>
   <table>
-    <thead><tr><th>Sent to</th><th>Garments</th><th>Per 100</th><th>Dots</th></tr></thead>
+    <thead><tr><th>Sorted for</th><th>Garments</th><th>Per 100</th><th>Dots</th></tr></thead>
     <tbody>
       {#each groups as g (g.destination)}
         <tr><td>{g.destination}</td><td>{fmtInt(g.count)}</td><td>{fmtOne(g.per100)}</td><td>{g.of100}</td></tr>
@@ -167,7 +167,7 @@ off, because the data does not follow those garments any further. Hover a branch
     </tbody>
     <tfoot><tr><td>All</td><td>{fmtInt(items)}</td><td>100</td><td>100</td></tr></tfoot>
   </table>
-  <p>Garments labelled at Wargön Innovation's sorting plant (Zenodo 12518734, stations 1–2). "Other" = repair, remake and
+  <p>Garments labelled at Wargön Innovation's sorting plant (Zenodo 12518734, stations 1–2). Labels are the sorters' intended destination, at one plant, not a tracked outcome. "Other" = repair, remake and
     energy recovery. Dots use the largest-remainder method so they add up to 100.</p>
 </details>
 

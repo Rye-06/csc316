@@ -10,9 +10,9 @@ Sources (see public/data/README.md for licences and links):
   sweden/       Swedish second-hand sorting labels (Zenodo 12518734), one row per garment with its station
                 (zenodo_labels.csv, read from the zip's JSON annotations by fetch_sweden_labels.py).
   eurostat/     env_wasgen, textile wastes (W076), EU27_2020, tonnes.
-  kaggle/       The Fast Fashion Industry Dataset 2000-2023 (harshinigande): sourced figures (McKinsey, EPA, WWF).
-Plus one published constant, not downloaded: the Water Footprint Network's global average water footprint of cotton
-fabric, 10,000 L per kg (product gallery, from Mekonnen & Hoekstra 2011).
+Plus published figures, not downloaded: the global average water footprint of cotton fabric (Mekonnen & Hoekstra 2011,
+Table 3: 9,982 m3 per tonne, rounded to 10,000 L per kg), garments sold and wears per garment (Ellen MacArthur Foundation
+2017) and US textile waste (EPA, 2000-2018).
 
 The pipeline has three layers:
   1. Load + schema check: every raw file must have the columns we use, or the run stops with a clear message.
@@ -159,7 +159,7 @@ NOR = pd.read_csv(os.path.join(RAW, "norway", "NPCGA_datatable_1.1.csv"), sep=";
 NOR.columns = [c.strip() for c in NOR.columns]
 COND, TAG, KIND, WEIGHT = "Degree-of-wear (Condition scale, 1-5)", "Price Tag (0,1)", "Product type (#)", "Weight [gram]"
 NFIB, NLAY = "Number of fibre (1+)", "Number of Layers (1+)"
-require(NOR, ["ID (AXXXX)", "Sorted_as", WEIGHT, KIND, COND, TAG, NFIB, NLAY, "Fibre 1 Layer 1"], "norway")
+require(NOR, ["ID (AXXXX)", "Sorted_as", "Age category (A, C, B)", WEIGHT, KIND, COND, TAG, NFIB, NLAY, "Fibre 1 Layer 1"], "norway")
 n0 = len(NOR)
 
 # 1. one row per garment
@@ -271,9 +271,17 @@ facts["tshirt_count"] = len(tees)
 facts["tshirt_weight_kg"] = round(tshirt_kg, 3)
 facts["tshirt_factory_co2_kg"] = round(float(cotton_tshirt.co2_kg.sum()) * tshirt_kg, 3)
 # Water for the same shirt: the Water Footprint Network's 10,000 L per kg of cotton fabric (mostly growing the cotton).
-# The WWF figure in the Kaggle file, 2,700 L for "a single t-shirt", gives no weight; at this rate it is a ~270 g shirt.
+# That total mixes rain on the fields (green, 54%), water taken from rivers and aquifers (blue, 33%) and the volume needed
+# to dilute pollution (grey, 13%): 5,384 + 3,253 + 1,344 = 9,982 m3 per tonne (Mekonnen & Hoekstra 2011, Table 3).
 WFN_COTTON_L_PER_KG = 10_000
 facts["tshirt_water_litres"] = round(WFN_COTTON_L_PER_KG * tshirt_kg)
+facts["tshirt_blue_water_share"] = round(3253 / 9982, 3)
+facts["tshirt_blue_water_litres"] = round(WFN_COTTON_L_PER_KG * tshirt_kg * 3253 / 9982)
+# for the caveat: the same median for adult T-shirts labelled cotton only (age category is a / c / b in the file)
+adult_cotton = NOR.loc[(NOR[KIND] == 1) & (NOR["Age category (A, C, B)"].astype(str).str.strip().str.lower() == "a")
+                       & (NOR["fibres"] == frozenset({"cotton"})), WEIGHT].dropna()
+facts["tshirt_adult_cotton_weight_kg"] = round(float(adult_cotton.median()) / 1000, 3)
+facts["tshirt_adult_cotton_count"] = int(len(adult_cotton))
 
 # Frame 7: condition of garments in the "textile waste, not for reuse" stream
 waste_all = NOR[NOR.Sorted_as == "T_waste"]
@@ -368,8 +376,9 @@ n0 = len(sw)
 plant = sw[sw.station.isin(["station1", "station2"])]
 log("sweden", "keep the sorting plant (stations 1-2), not Myrorna's shops (station 3)", n0, len(plant))
 usage = Counter(plant.usage)
-names = {"Reuse": "Resold in Sweden", "Export": "Exported", "Recycle": "Sent to recycling"}
-order = ["Resold in Sweden", "Exported", "Sent to recycling", "Other"]
+# the label is the sorters' intended destination, not a tracked outcome; "Export" means reuse outside Sweden
+names = {"Reuse": "Reuse in Sweden", "Export": "Export for reuse", "Recycle": "Recycling"}
+order = ["Reuse in Sweden", "Export for reuse", "Recycling", "Other"]
 dest = Counter()
 for label, n in usage.items():
     dest[names.get(label, "Other")] += n  # Other = repair, remake, energy recovery
@@ -380,7 +389,7 @@ output("donations.csv", pd.DataFrame({"destination": order, "count": dcount.valu
                                       "of100": largest_remainder(dcount, 100).values}))
 facts["sweden_items"] = total
 facts["sweden_usage_raw"] = dict(usage.most_common())
-facts["sweden_export_share"] = round(dest["Exported"] / total, 3)
+facts["sweden_export_share"] = round(dest["Export for reuse"] / total, 3)
 
 # ================================================================ Eurostat
 print("Eurostat")
@@ -409,42 +418,31 @@ facts["eu_households_tonnes_last"] = int(last.loc["Households", "tonnes"])
 facts["eu_households_change"] = round(float(last.loc["Households", "index"] / 100 - 1), 3)
 facts["eu_factories_change"] = round(float(last.loc["Textile & clothing factories", "index"] / 100 - 1), 3)
 
-# ================================================================ Kaggle (sourced industry figures)
-print("Kaggle")
-kg = pd.read_csv(os.path.join(RAW, "kaggle", "fast_fashion_data.csv"))
-require(kg, ["metric", "value", "unit", "year", "source"], "kaggle")
-n0 = len(kg)
-kg["metric"] = kg.metric.astype(str).str.strip()
-kg["source"] = kg.source.astype(str).str.strip()
-kg["value"] = pd.to_numeric(kg.value, errors="coerce")
-kg["year"] = pd.to_numeric(kg.year, errors="coerce")
-kg = kg.dropna(subset=["value", "year"])
-kg = kg[kg.source.ne("") & kg.source.ne("nan")]  # only figures that name their source
-kg = kg.drop_duplicates(subset=["metric", "year"])
-log("kaggle", "keep rows with a number, a year and a named source; one per metric and year", n0, len(kg))
-SERIES = {  # (metric prefix, expected source)
-    "Garments produced": ("Garments produced globally", "McKinsey"),
-    "US textile waste": ("US textile waste", "EPA"),
-    "Wears per garment": ("Avg times garment worn before discard", "McKinsey"),
-}
+# ================================================================ published figures (frames 4, 6 and 9)
+print("Published figures")
+# Primary sources, not downloaded. They replace the Kaggle "Fast Fashion Industry 2000-2023" file, whose "McKinsey" and
+# "EPA" rows could not be traced: no source for 130 bn garments in 2019 or 15 -> 7 wears, and EPA's series ends in 2018.
+EMF = "Ellen MacArthur Foundation 2017"  # A New Textiles Economy, p. 18 fig. 1 (sales, approximate) and p. 19 (wears -36%)
+EPA = "EPA, Textiles: Material-Specific Data"  # textiles generated, million US short tons
+PUBLISHED = [  # (series, unit, source, {year: value})
+    ("Garments sold", "billion pieces", EMF, {2000: 50, 2015: 100}),  # 2015 is "more than 100 billion"
+    ("US textile waste", "million US tons", EPA, {2000: 9.48, 2005: 11.51, 2010: 13.22, 2015: 16.06, 2017: 16.89, 2018: 17.03}),
+    ("Wears per garment", "index", EMF, {2000: 100, 2015: 64}),  # "decreased by 36% compared to 15 years ago"
+]
 growth = []
-for name, (prefix, src) in SERIES.items():
-    s = kg[kg.metric.str.startswith(prefix)].sort_values("year")
-    check(len(s) >= 3, f"kaggle: series {prefix!r} has only {len(s)} points")
-    check(set(s.source) == {src}, f"kaggle: {prefix!r} expected source {src}, got {set(s.source)}")
-    first = s.value.iloc[0]
-    for _, r in s.iterrows():
-        growth.append({"series": name, "year": int(r.year), "value": r.value, "unit": r.unit,
-                       "index": round(r.value / first * 100, 1), "source": r.source})
+for name, unit, src, vals in PUBLISHED:
+    first = vals[min(vals)]
+    for yr, v in sorted(vals.items()):
+        growth.append({"series": name, "year": yr, "value": float(v), "unit": unit, "index": round(v / first * 100, 1), "source": src})
 output("growth.csv", pd.DataFrame(growth))
-pick = lambda m: float(kg.loc[kg.metric == m, "value"].iloc[0])
-facts["wears_2000"] = pick("Avg times garment worn before discard 2000")
-facts["wears_2022"] = pick("Avg times garment worn before discard 2022")
-# Frame 6 context: what the US actually does with its textile waste today (EPA via the Kaggle file)
-us_total, us_recycled, us_landfill = pick("US textile waste 2022"), pick("Textile waste recycled 2022"), pick("Textile waste to landfill 2022")
-facts["us_textile_waste_2022_mt"] = us_total
-facts["us_textile_recycled_share_2022"] = round(us_recycled / us_total, 3)
-facts["us_textile_landfill_share_2022"] = round(us_landfill / us_total, 3)
+facts["wears_decline_share"] = 0.36
+# Frame 9's reference: a UK survey of women (Barnardo's 2015) put the average purchase at no more than 7 wears. Not a global average.
+facts["wears_reference"] = 7
+# Frame 6 context: what the US did with its textile waste in 2018, EPA's latest year (recycled 2.51, landfilled 11.30 of 17.03)
+facts["us_textile_year"] = 2018
+facts["us_textile_waste_mtons"] = 17.03
+facts["us_textile_recycled_share"] = round(2.51 / 17.03, 3)
+facts["us_textile_landfill_share"] = round(11.30 / 17.03, 3)
 
 # ================================================================ output checks
 print("Checks")
@@ -464,7 +462,7 @@ check(all(len(o["tshirt_stages.csv"].query("material == @m")) == 4 for m in ["co
 for k, v in facts.items():
     if k.endswith("_share"):
         check(0 <= v <= 1, f"facts.{k} = {v} is not a share")
-check(abs(facts["sweden_export_share"] * 100 - o["donations.csv"].set_index("destination").loc["Exported", "per100"]) < 0.1, "export share mismatch")
+check(abs(facts["sweden_export_share"] * 100 - o["donations.csv"].set_index("destination").loc["Export for reuse", "per100"]) < 0.1, "export share mismatch")
 print("  all checks passed")
 
 # ================================================================ write
