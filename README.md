@@ -19,7 +19,7 @@ sticky bar draws that arc and moves a dot along it as you scroll.
 | | Is it getting worse? | 4. Growth since 2000 + EU waste moved home | `.../GrowthLines.svelte` | Kaggle, Eurostat |
 | | Where do donations go? | 5. Donation tree (100 garments stream down the branches; the export plane flies off) | `.../DonationTree.svelte` | Sweden |
 | | Can recycling fix it? | 6. Recycling sieve (100 garments shaken through four sieves) | `.../RecyclingSieve.svelte` | Norway, Kaggle (EPA) |
-| | What do we throw away? | 7. Thrown out, still wearable | `.../WasteBin.svelte` | Norway |
+| | What ends up in Norway's textile waste? | 7. Thrown out, still wearable | `.../WasteBin.svelte` | Norway |
 | Aha | So what? | 8. The receipt | `src/App.svelte` | Carbonfact, WFN, Norway |
 | Next steps | What can I do? | 9. Wear it longer + checklist | `.../WearItLonger.svelte` | Carbonfact, Kaggle |
 

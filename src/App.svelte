@@ -24,6 +24,7 @@
     { id: "act", label: "Next steps", short: "Act" },
   ];
   let binFull = $state(false); // frame 7's title gives the answer away, so it stays blurred until the bin is full
+  let binPlaced = $state(0);
 </script>
 
 <header class="topnav">
@@ -64,12 +65,12 @@
       </header>
 
       <VisCard frame={2} id="f2" question="Which factory step makes the carbon?" title="Making the fabric, not sewing it"
-        source="Carbonfact LCA (v1.1.0); T-shirt weight from the Norway garments" next={{ q: "does the fibre mix matter?", href: "#f3" }}>
+        source="Carbonfact LCA (v1.1.0); T-shirt weight from the Norway garments">
         <FabricStages data={data.tshirtStages} facts={f} />
       </VisCard>
 
       <VisCard frame={3} id="f3" question="Does the fibre mix matter?" title="Blends are worse than pure fibre"
-        source="Carbonfact LCA (v1.1.0); fibre labels from the Norway garments" next={{ q: "is it getting worse?", href: "#f4" }}>
+        source="Carbonfact LCA (v1.1.0); fibre labels from the Norway garments">
         <BlendDiverge data={data.blends} steps={data.blendSteps} />
       </VisCard>
     </section>
@@ -80,7 +81,7 @@
         <h2><span>We buy more and wear it less</span></h2>
       </header>
       <VisCard frame={4} id="f4" question="Is it getting worse?" title="Production rose while wears per garment fell"
-        source="Fast Fashion Industry 2000–2023 (Kaggle: McKinsey, EPA); Eurostat env_wasgen" next={{ q: "where do our clothes go?", href: "#f5" }}>
+        source="Fast Fashion Industry 2000–2023 (Kaggle: McKinsey, EPA); Eurostat env_wasgen">
         <GrowthLines data={data.growth} eu={data.euWaste} />
       </VisCard>
     </section>
@@ -92,19 +93,19 @@
       </header>
 
       <VisCard frame={5} id="f5" question="Where do donations go?" title="{Math.round(f.sweden_export_share * 10)} in 10 donated garments are exported"
-        source="Swedish second-hand sorting (Zenodo 12518734), {fmtInt(f.sweden_items)} garments" next={{ q: "can recycling fix it?", href: "#f6" }}>
+        source="Swedish second-hand sorting (Zenodo 12518734), {fmtInt(f.sweden_items)} garments">
         <DonationTree data={data.donations} items={f.sweden_items} />
       </VisCard>
 
       <VisCard frame={6} id="f6" question="Can recycling fix it?" title="Most clothes can't become new clothes"
-        source="Norway post-consumer garments (Zenodo 20440761), {fmtInt(f.recycling_funnel_garments)} garments; US figures: EPA via Kaggle"
-        next={{ q: "so what are we throwing away?", href: "#f7" }}>
+        source="Norway post-consumer garments (Zenodo 20440761), {fmtInt(f.recycling_funnel_garments)} of {fmtInt(f.norway_garments)} garments (those with fibre and layer counts); US figures: EPA via Kaggle">
         <RecyclingSieve data={data.funnel} facts={f} />
       </VisCard>
 
-      <VisCard frame={7} id="f7" question="What do we throw away?" title="Thrown out, still wearable" blurTitle={!binFull}
-        source="Norway post-consumer garments (Zenodo 20440761), textile-waste stream" next={{ q: "so what?", href: "#aha" }}>
-        <WasteBin icons={data.wasteIcons} condition={data.wasteCondition} facts={f} bind:done={binFull} />
+      <VisCard frame={7} id="f7" question="What ends up in Norway's textile waste?" title="Thrown out, still wearable" blurTitle={!binFull}
+        lock={{ text: "Bin all the clothes to reveal", done: binPlaced, total: data.wasteIcons.reduce((s, r) => s + r.count, 0) }}
+        source="Norway post-consumer garments (Zenodo 20440761), textile-waste stream">
+        <WasteBin icons={data.wasteIcons} condition={data.wasteCondition} facts={f} bind:done={binFull} bind:placed={binPlaced} />
       </VisCard>
     </section>
 
@@ -118,14 +119,14 @@
         <div class="receipt" aria-label="Receipt for one cotton T-shirt">
           <p class="r-title">Receipt: 1 cotton T-shirt</p>
           <dl>
-            <div><dt>Water</dt><dd>{fmtInt(f.tshirt_water_litres)} L</dd></div>
+            <div><dt>Water, mostly to grow cotton</dt><dd>{fmtInt(f.tshirt_water_litres)} L</dd></div>
             <div><dt>Factory carbon</dt><dd>{fmtOne(f.tshirt_factory_co2_kg)} kg CO₂e</dd></div>
           </dl>
           <p class="paid">PAID<span>before the first wear</span></p>
         </div>
         <div class="sowhat-text">
-          <p><strong>The footprint is fixed in the factory.</strong> Wear it once or a hundred times: the water and carbon are already spent.</p>
-          <p><strong>Most of what we throw out still works.</strong> {fmtShare(f.waste_wearable_share)} of the garments in Norway's textile-waste bins were still wearable.</p>
+          <p><strong>Making it costs the same however long you wear it.</strong> The water, mostly used to grow the cotton, and the factory carbon are spent before the first wear. Washing and drying add more, and aren't counted here.</p>
+          <p><strong>Most of that textile waste still works.</strong> {fmtShare(f.waste_wearable_share)} of the graded garments in Norway's “textile waste, not for reuse” stream were wearable: minor signs of use, or looking new.</p>
           <p class="so">So the best move is the simplest: wear what you own for longer.</p>
         </div>
       </div>
@@ -146,7 +147,7 @@
       <div class="checklist">
         <h3>Four moves the data backs</h3>
         <ul>
-          <li><span>✓</span><div><strong>Wear it longer.</strong> {fmtShare(f.waste_wearable_share)} of thrown-out clothes still had life in them. <a href="#f7">Frame 7</a></div></li>
+          <li><span>✓</span><div><strong>Wear it longer.</strong> {fmtShare(f.waste_wearable_share)} of garments in Norway's “textile waste, not for reuse” stream were wearable (minor signs of use or better). <a href="#f7">Frame 7</a></div></li>
           <li><span>✓</span><div><strong>Buy second-hand first.</strong> Its footprint is already paid. <a href="#aha">Frame 8</a></div></li>
           <li><span>✓</span><div><strong>Pass it on yourself.</strong> About {Math.round(f.sweden_export_share * 10)} in 10 donations leave the country. <a href="#f5">Frame 5</a></div></li>
           <li><span>✓</span><div><strong>Don't count on recycling.</strong> Only {Math.round(f.recyclable_share * 100)} in 100 garments can become new fibre. <a href="#f6">Frame 6</a></div></li>
@@ -237,7 +238,7 @@
   .receipt dl { margin: 0; }
   .receipt dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
   .receipt dt { color: var(--muted); }
-  .receipt dd { margin: 0; font-weight: 600; color: var(--acc-1); }
+  .receipt dd { margin: 0; font-weight: 600; color: var(--acc-1); white-space: nowrap; }
   .paid { margin: 16px 0 0; text-align: center; color: var(--worse); font-weight: 600; font-size: var(--t-title); letter-spacing: 0.15em; border-top: 1px dashed var(--rule); padding-top: 12px; }
   .paid span { display: block; font-size: var(--t-body); letter-spacing: 0; font-weight: 400; }
   .sowhat-text p { margin: 0 0 12px; }

@@ -189,7 +189,8 @@ the way a real sieve works; the counts are the data. Plays when scrolled into vi
       {/each}
     </tbody>
   </table>
-  <p>Norway post-consumer garments (Zenodo 20440761) whose fibre and layer counts were recorded. Hard parts = zips,
+  <p>Norway post-consumer garments (Zenodo 20440761): {fmtInt(facts.recycling_funnel_garments)} of {fmtInt(facts.norway_garments)} had
+    fibre and layer counts recorded; the other {fmtInt(facts.norway_garments - facts.recycling_funnel_garments)} are left out. Hard parts = zips,
     buttons, rivets or velcro; decorations = sequins, pearls, membranes, reflectors, all-over or large (&gt;100 cm²) prints.</p>
 </details>
 

@@ -1,8 +1,9 @@
 <!-- Storyboard frame 9, novel view: "Wear it longer".
 The garment is the chart. A T-shirt silhouette is cut into N horizontal slices, one per wear; the highlighted slice is
 the share of the T-shirt's fixed footprint that a single wear carries. Changing N (slider, presets, or dragging along the
-per-wear curve) re-slices the shirt and updates the per-wear numbers, so "every extra wear makes each wear cheaper"
-is something you do rather than read.
+per-wear curve, or -1 / +1) re-slices the shirt and updates the per-wear numbers, so "every extra wear makes each wear cheaper"
+is something you do rather than read. It starts at 1 wear, a solid red shirt; the colour moves to green as wears go up
+(on a log scale, because the early wears change the per-wear footprint the most).
 Numbers: factory CO2e of one cotton T-shirt (Carbonfact chain with material losses x median Norway T-shirt weight) and its
 water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weight); average wears per garment in 2000 and
 2022 (McKinsey, Kaggle dataset).
@@ -20,8 +21,10 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   const MAX = 100;
   const co2g = $derived(facts.tshirt_factory_co2_kg * 1000);
   const water = $derived(facts.tshirt_water_litres);
-  let wears = $state(7);
-  $effect.pre(() => { wears = facts.wears_2022; }); // start at today's average
+  let wears = $state(1);
+  const step = (d: number) => { wears = Math.max(1, Math.min(MAX, wears + d)); };
+  // 0% = red (1 wear), 100% = green (MAX wears)
+  const green = (n: number) => `color-mix(in oklch, var(--better) ${Math.round((Math.log(n) / Math.log(MAX)) * 100)}%, var(--worse))`;
 
   const presets = $derived([
     { n: facts.wears_2022, label: `${facts.wears_2022} wears`, note: "today" },
@@ -36,12 +39,12 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   // T-shirt silhouette in a 200 x 220 box
   const SHIRT = "M62,12 L84,4 Q100,22 116,4 L138,12 L192,46 L170,84 L150,72 L150,214 L50,214 L50,72 L30,84 L8,46 Z";
   const TOP = 4, BOTTOM = 214;
-  const slices = $derived(scaleBand<number>().domain(range(wears)).range([TOP, BOTTOM]).paddingInner(wears > 40 ? 0.35 : 0.18));
+  const slices = $derived(scaleBand<number>().domain(range(wears)).range([TOP, BOTTOM]).paddingInner(wears === 1 ? 0 : wears > 40 ? 0.35 : 0.18)); // 1 wear: no gaps, a solid shirt
 
   function setFromCurve(e: PointerEvent & { currentTarget: SVGRectElement }, x: ScaleLinear<number, number>) {
     if (e.type === "pointermove" && e.buttons !== 1) return;
     const n = Math.round(x.invert(pointer(e, e.currentTarget)[0]));
-    wears = Math.max(1, Math.min(MAX, n));
+    step(n - wears);
   }
 </script>
 
@@ -53,6 +56,7 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   and <strong class="c-water">{fmtInt(water)} litres of water</strong> to make. That cost is fixed.
 </p>
 
+<div class="wear-tone" style:--wear={green(wears)}>
 <div class="stage">
   <figure class="shirt">
     <svg viewBox="0 0 200 222" role="img" aria-label="T-shirt cut into {wears} slices, one per wear; one slice highlighted.">
@@ -69,7 +73,11 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   </figure>
 
   <div class="numbers">
-    <p class="wears"><strong>{wears}</strong> {wears === 1 ? "wear" : "wears"}</p>
+    <div class="stepper">
+      <button onclick={() => step(-1)} disabled={wears <= 1} aria-label="One wear fewer">−1</button>
+      <p class="wears" aria-live="polite"><strong>{wears}</strong> {wears === 1 ? "wear" : "wears"}</p>
+      <button onclick={() => step(1)} disabled={wears >= MAX} aria-label="One wear more">+1</button>
+    </div>
     <dl>
       <div><dt class="c-co2">Factory CO₂ per wear</dt><dd><strong class="c-co2">{perCo2 >= 100 ? fmtInt(perCo2) : fmtOne(perCo2)}</strong> g</dd></div>
       <div><dt class="c-water">Water per wear</dt><dd><strong class="c-water">{perWater >= 100 ? fmtInt(perWater) : fmtOne(perWater)}</strong> L</dd></div>
@@ -102,25 +110,31 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
       {@const x = scaleLinear().domain([1, MAX]).range([0, width])}
       {@const y = scaleLog().domain([co2g / MAX, co2g]).range([height, 0])}
       {@const path = line<number>().x((n) => x(n)).y((n) => y(co2g / n))(range(1, MAX + 1)) ?? ""}
+      <defs>
+        <linearGradient id="{uid}-tone" gradientUnits="userSpaceOnUse" x1="0" x2={width} y1="0" y2="0">
+          {#each [1, 2, 4, 7, 15, 30, 52, 100] as n (n)}<stop offset={(n - 1) / (MAX - 1)} style:stop-color={green(n)} />{/each}
+        </linearGradient>
+      </defs>
       {#each [10, 100, 1000].filter((t) => t >= co2g / MAX && t <= co2g) as t (t)}
         <g class="tick" transform="translate(0,{y(t)})"><line x1="0" x2={width} /><text x="-8" dy="0.32em" text-anchor="end">{fmtInt(t)}</text></g>
       {/each}
       {#each [1, 25, 50, 75, 100] as t (t)}
         <text class="axis-label" x={x(t)} y={height + 18} text-anchor="middle">{t}</text>
       {/each}
-      <path d={path} class="curve-line" />
+      <path d={path} class="curve-line" stroke="url(#{uid}-tone)" />
       {#each [facts.wears_2000, facts.wears_2022] as n (n)}
         <line class="ref" x1={x(n)} x2={x(n)} y1={y(co2g / n)} y2={height} />
         <text class="ref-label" x={x(n) + 4} y={height - 4}>{n === facts.wears_2022 ? "today" : "2000"}</text>
       {/each}
       <line class="now-line" x1={x(wears)} x2={x(wears)} y1="0" y2={height} />
       <circle class="now" cx={x(wears)} cy={y(perCo2)} r="7" />
-      <text class="now-label" x={x(wears) + (x(wears) > width - 90 ? -10 : 10)} y={y(perCo2) - 10} text-anchor={x(wears) > width - 90 ? "end" : "start"}>{fmtInt(perCo2)} g</text>
+      <text class="now-label" x={x(wears) + (x(wears) > width - 90 ? -10 : 10)} y={y(perCo2) < 16 ? y(perCo2) + 4 : y(perCo2) - 10} text-anchor={x(wears) > width - 90 ? "end" : "start"}>{fmtInt(perCo2)} g</text>
       <rect class="hit" width={width} height={height} role="presentation"
         onpointerdown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setFromCurve(e, x); }}
         onpointermove={(e) => setFromCurve(e, x)} />
     {/snippet}
   </ChartFrame>
+</div>
 </div>
 
 <style>
@@ -131,10 +145,10 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   .shirt svg { width: min(100%, 300px); height: auto; display: block; margin: 0 auto; }
   .shirt-bg { fill: var(--wash); }
   .shirt-outline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-  .slice { fill: var(--bar); transition: y 350ms ease, height 350ms ease; }
-  .slice.this { fill: var(--worse); }
-  figcaption { font-size: var(--t-label); font-weight: 600; color: color-mix(in srgb, var(--worse) 70%, var(--ink)); margin-top: 6px; }
-  .chip { display: inline-block; width: 18px; height: 8px; border-radius: 2px; background: var(--worse); vertical-align: 0; }
+  .slice { fill: color-mix(in srgb, var(--wear) 30%, var(--card)); transition: y 350ms ease, height 350ms ease, fill 350ms ease; }
+  .slice.this { fill: var(--wear); }
+  figcaption { font-size: var(--t-label); font-weight: 600; color: color-mix(in oklch, var(--wear) 70%, var(--ink)); margin-top: 6px; }
+  .chip { display: inline-block; width: 18px; height: 8px; border-radius: 2px; background: var(--wear); vertical-align: 0; }
 
   .numbers { min-width: 0; }
   .wears { margin: 0; font-size: var(--t-body); color: var(--muted); }
@@ -146,25 +160,34 @@ water (Water Footprint Network, 10,000 L per kg of cotton fabric x the same weig
   .compare { margin: 0 0 14px; font-size: var(--t-body); }
 
   .slider { display: grid; gap: 6px; font-size: var(--t-body); color: var(--muted); }
-  .slider input { width: 100%; accent-color: var(--worse); }
+  .slider input { width: 100%; accent-color: var(--wear); }
   .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 12px; }
   .presets button {
     display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule);
     background: var(--card); color: var(--ink); font: inherit; font-size: var(--t-body); cursor: pointer;
   }
   .presets button span { color: var(--muted); font-size: var(--t-label); }
-  .presets button.on { border-color: var(--worse); box-shadow: inset 0 0 0 1px var(--worse); }
+  .presets button.on { border-color: var(--wear); box-shadow: inset 0 0 0 1px var(--wear); }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper .wears { min-width: 7.5ch; text-align: center; font-size: var(--t-body); }
+  .stepper button {
+    min-width: 48px; height: 40px; border-radius: 8px; border: 2px solid var(--wear); background: var(--card); color: var(--ink);
+    font: inherit; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums;
+  }
+  .stepper button:hover:not(:disabled) { background: color-mix(in srgb, var(--wear) 14%, var(--card)); }
+  .stepper button:disabled { opacity: 0.4; cursor: default; }
+  .stepper button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
   .presets button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
 
   .curve { margin-top: 18px; }
   .curve-title { margin: 0; font-size: var(--t-label); font-weight: 600; color: color-mix(in srgb, var(--series-2) 60%, var(--ink)); }
   .c-co2 { color: color-mix(in srgb, var(--series-2) 60%, var(--ink)) !important; }
   .c-water { color: color-mix(in srgb, var(--water) 65%, var(--ink)) !important; }
-  .curve-line { fill: none; stroke: var(--muted); stroke-width: 2; }
+  .curve-line { fill: none; stroke-width: 3; }
   .ref { stroke: var(--faint); stroke-dasharray: 3 3; }
   .ref-label { fill: var(--faint); }
-  .now-line { stroke: var(--worse); stroke-width: 1; opacity: 0.4; }
-  .now { fill: var(--worse); stroke: var(--card); stroke-width: 2; }
+  .now-line { stroke: var(--wear); stroke-width: 1; opacity: 0.4; }
+  .now { fill: var(--wear); stroke: var(--card); stroke-width: 2; }
   .now-label { font-weight: 600; font-variant-numeric: tabular-nums; }
   .hit { fill: transparent; cursor: ew-resize; touch-action: none; }
 
