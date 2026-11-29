@@ -315,7 +315,8 @@ facts["waste_price_tag_grade"] = int(tagged.mode().iloc[0])  # the condition mos
 # Frame 6: how many garments are simple enough for fibre-to-fibre recycling (sequential filters)
 num = lambda c: NOR[c].fillna(0)
 known = NOR[NOR[NFIB].notna() & NOR[NLAY].notna()].copy()
-log("norway", "recycling funnel: garments with known fibre and layer counts", len(NOR), len(known))
+log("norway", "recycling funnel: garments with known fibre and layer counts", len(NOR), len(known),
+    f"{len(NOR) - len(known)} without a fibre or layer count left out")
 # hard parts that must be cut off before shredding
 trims = sum(num(c) for c in ["Number of velcro  (0,1+)", "Number of metal buttons  (0,1+)", "Number of plastic buttons  (0,1+)",
                              "Number of metal zippers  (0,1+)", "Number of plastic zippers  (0,1+)",
@@ -323,7 +324,7 @@ trims = sum(num(c) for c in ["Number of velcro  (0,1+)", "Number of metal button
 # coatings and decorations that contaminate the fibre stream
 decor = sum(num(c) for c in ["Sequins (0,1)", "Number of pearls (0,1+)", "Membrane (0,1)", "Reflector (0,1+)",
                              "All over printed (0,1)", [c for c in NOR.columns if c.startswith("Print >")][0]]).loc[known.index]
-steps = [("All garments", pd.Series(True, index=known.index)),
+steps = [("Garments with fibre and layer counts", pd.Series(True, index=known.index)),
          ("Single fibre (no blends)", known[NFIB] == 1)]
 steps.append(("One layer", steps[-1][1] & (known[NLAY] == 1)))
 steps.append(("No zips, buttons, rivets or velcro", steps[-1][1] & (trims == 0)))

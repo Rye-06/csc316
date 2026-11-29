@@ -6,7 +6,7 @@ norway,"normalise fibre names (typos, synonyms, case)",53,38,"1330 labels rename
 norway,cross-check fibre count vs fibre names (layer 1),12281,12044,237 garments list more layer-1 fibres than their fibre count (count covers all layers); not changed
 norway,T-shirts (product type 1) with a valid weight,2536,2536,median 140 g
 norway,"textile-waste stream, garments with a condition grade",6576,6333,
-norway,recycling funnel: garments with known fibre and layer counts,16464,14000,
+norway,recycling funnel: garments with known fibre and layer counts,16464,14000,2464 without a fibre or layer count left out
 sweden,drop duplicate annotation files,32089,32089,
 sweden,drop annotations with no station in their path,32089,32088,
 sweden,drop garments with no destination label,32088,32088,

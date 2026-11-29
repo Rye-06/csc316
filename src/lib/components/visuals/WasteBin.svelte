@@ -2,7 +2,8 @@
 stream, condition graded 1-5 (waste_condition.csv), shown as N garments by condition and garment type (waste_icons.csv).
 N (135) is as many garments as it takes for one to carry a price tag, so the single tagged garment is the true rate.
 The reader drags handfuls from a pile of grey, unsorted garments into a wheelie bin (or taps the pile / presses Enter).
-Each garment shows its condition when it lands: a colour plus wear marks (pilling, a stain, a rip, holes). Once all are
+Each garment shows its condition when it lands: a colour plus wear marks (pilling, a stain, a rip, holes). An arrow points from the pile to the bin until the pile is gone; there is no skip button, so every garment goes in by
+hand. Once all are
 in, they sort themselves: looks new (5) at the bottom up to beyond repair (1) at the top, the legend slides to label each
 band, and `done` turns true (the page un-blurs the frame title then). Narrow screens use 9 columns and put the legend
 under the bin so the garments stay readable.
@@ -15,8 +16,8 @@ current position and then sent to its slot on the next frame, so the move still 
   import { fmtInt, fmtShare } from "../../utils/format";
   import type { Facts, Garment, WasteConditionRow, WasteIconRow } from "../../data/types";
 
-  interface Props { icons: WasteIconRow[]; condition: WasteConditionRow[]; facts: Facts; done?: boolean }
-  let { icons, condition, facts, done = $bindable(false) }: Props = $props();
+  interface Props { icons: WasteIconRow[]; condition: WasteConditionRow[]; facts: Facts; done?: boolean; placed?: number }
+  let { icons, condition, facts, done = $bindable(false), placed = $bindable(0) }: Props = $props();
 
   const uid = $props.id();
   const N = $derived(icons.reduce((s, r) => s + r.count, 0));
@@ -74,6 +75,7 @@ current position and then sent to its slot on the next frame, so the move still 
   let dragging = $state(false);
   let pointer = $state({ x: 0, y: 0 });
   let overBin = $state(false);
+  let missed = $state(false); // the last handful was let go away from the bin
 
   const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const ms = (t: number) => (reduce ? 0 : t);
@@ -171,6 +173,7 @@ current position and then sent to its slot on the next frame, so the move still 
   const binned = $derived(items.filter((d) => d.slot >= 0).length);
   const revealed = $derived(new Set(items.filter((d) => d.landed).map((d) => d.grade)));
   const lidOpen = $derived(!done && (dragging || binned > 0 || overBin));
+  $effect(() => { placed = binned; }); // the card's lock counts along
 
   const pileBox = $derived.by(() => {
     const ps = inPile.map((d) => pilePos[d.pileIdx]);
@@ -209,17 +212,9 @@ current position and then sent to its slot on the next frame, so the move still 
     });
   }
 
-  function pourRest() {
-    const rest = [...inPile];
-    for (let i = 0; i < rest.length; i += HANDFUL) {
-      const batch = rest.slice(i, i + HANDFUL);
-      later((i / HANDFUL) * 450, () => intoBin(batch, true));
-    }
-  }
-
   function reset() {
     timers.forEach(clearTimeout); timers = [];
-    items = makeItems(); nextSlot = 0; sorted = false; done = false; dragging = false;
+    items = makeItems(); nextSlot = 0; sorted = false; done = false; dragging = false; missed = false;
   }
 
   let svgEl: SVGSVGElement;
@@ -233,7 +228,7 @@ current position and then sent to its slot on the next frame, so the move still 
     // capture on the svg, not the pile's hit area: grabbing the last handful removes that element mid-drag
     svgEl.setPointerCapture(e.pointerId);
     pointer = local(e); down = { ...pointer, t: performance.now() };
-    hand = grab(); dragging = true;
+    hand = grab(); dragging = true; missed = false;
     hand.forEach((it, k) => { it.phase = "hand"; it.dur = ms(120 + k * 14); it.delay = 0; it.ease = it.easeY = "cubic-bezier(.2,.8,.3,1)"; });
   }
   function onMove(e: PointerEvent) {
@@ -246,12 +241,25 @@ current position and then sent to its slot on the next frame, so the move still 
     const p = local(e);
     const tap = Math.hypot(p.x - down.x, p.y - down.y) < 6 && performance.now() - down.t < 400;
     if (tap || isOverBin(p)) intoBin(hand, tap);
-    else hand.forEach((it) => { it.phase = "pile"; it.dur = ms(450); it.delay = 0; it.ease = it.easeY = "cubic-bezier(.3,.7,.3,1)"; });
+    else {
+      missed = e.type === "pointerup";
+      hand.forEach((it) => { it.phase = "pile"; it.dur = ms(450); it.delay = 0; it.ease = it.easeY = "cubic-bezier(.3,.7,.3,1)"; });
+    }
     hand = [];
   }
   function onKey(e: KeyboardEvent) {
-    if ((e.key === "Enter" || e.key === " ") && inPile.length) { e.preventDefault(); intoBin(grab(), true); }
+    if ((e.key === "Enter" || e.key === " ") && inPile.length) { e.preventDefault(); missed = false; intoBin(grab(), true); }
   }
+
+  // ---------------------------------------------------------------- guide: an arrow from the pile to the bin's mouth
+  const guide = $derived.by(() => {
+    if (!pileBox) return "";
+    const { c, binX, topW, rimY, pileCx, pileTop, pileH } = L;
+    const lidTop = rimY - LID * c;
+    if (!wide) return `M${pileCx},${pileTop + pileH + 0.2 * c} V${lidTop - 0.5 * c}`;
+    const x0 = pileCx, y0 = pileBox.y - 38, x1 = binX + topW * 0.3, y1 = lidTop - 0.6 * c;
+    return `M${x0},${y0} Q${x0},${y1 - 2.5 * c} ${x1},${y1}`;
+  });
 
   // ---------------------------------------------------------------- legend and labels
   const counts = $derived(new Map([1, 2, 3, 4, 5].map((g) => [g, items.filter((d) => d.grade === g).length])));
@@ -273,7 +281,6 @@ current position and then sent to its slot on the next frame, so the move still 
   });
   const tagTotal = $derived(condition.reduce((s, d) => s + d.price_tag, 0));
   const wearable = $derived((counts.get(4) ?? 0) + (counts.get(5) ?? 0));
-  const looksNew = $derived(counts.get(5) ?? 0);
   const wearTop = $derived(L.botY - PAD * L.c - (wearable / COLS) * L.c);
 
   // ---------------------------------------------------------------- tooltip
@@ -291,15 +298,17 @@ current position and then sent to its slot on the next frame, so the move still 
 
 <p class="headline">
   {#if done}
-    <strong>{Math.round(facts.waste_wearable_share * 100)} in 100</strong> garments thrown out as textile waste were still
-    wearable, and <strong>{Math.round(facts.waste_looks_new_share * 100)} in 100</strong> looked new.
+    In Norway's "textile waste, not for reuse" stream, <strong>{Math.round(facts.waste_wearable_share * 100)} in 100</strong>
+    graded garments were still wearable (minor signs of use, or looking new: grades 4–5 of 5), including
+    <strong>{Math.round(facts.waste_looks_new_share * 100)} in 100</strong> that looked new.
   {:else}
-    What do Norwegians throw in the textile-waste bin? Pour the pile in and see.
+    What goes into Norway's "textile waste, not for reuse" stream? Pour the pile in and see.
   {/if}
 </p>
 <p class="sub">
   {N} garments standing in for the {fmtInt(facts.waste_garments_graded)} that researchers hand-graded from Norway's
-  "textile waste, not for reuse" bins. Drag the pile into the bin a handful at a time, or tap it.
+  "textile waste, not for reuse" bins. <strong>Bin every one to unblur the title:</strong> drag the pile into the bin a
+  handful at a time, or tap it ({Math.ceil(N / HANDFUL)} handfuls).
 </p>
 
 <ul class="legend shapes" aria-label="Garment shapes">
@@ -350,6 +359,15 @@ current position and then sent to its slot on the next frame, so the move still 
       {/each}
     </g>
 
+    <!-- the empty space in the bin says what it is for, and how much is still to go -->
+    {#if inPile.length}
+      <g class="drop-zone" class:target={overBin}>
+        <text x={L.binX + L.topW / 2} y={L.topY + 2 * L.c} text-anchor="middle">
+          {overBin ? "Let go!" : binned === 0 ? "Drop clothes here" : `${inPile.length} still to go`}
+        </text>
+      </g>
+    {/if}
+
     <!-- garments inside the bin -->
     {#each inside as it (it.id)}
       {@const p = pos(it)}
@@ -397,8 +415,18 @@ current position and then sent to its slot on the next frame, so the move still 
         </g>
       </g>
     {/each}
-    {#if binned === 0 && !dragging}
-      <text class="hint" x={L.pileCx} y={(pileBox?.y ?? 0) - 10} text-anchor="middle">Grab the pile ↓</text>
+    {#if pileBox && !dragging}
+      <defs>
+        <marker id="{uid}-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path class="guide-head" d="M0,0 L10,5 L0,10 Z" />
+        </marker>
+      </defs>
+      <path class="guide" d={guide} marker-end="url(#{uid}-arrow)" />
+      <!-- narrow: the pile touches the top of the chart, so the hint sits beside the arrow, under the pile -->
+      <text class="hint" class:missed x={wide ? L.pileCx : L.pileCx + 12} y={wide ? pileBox.y - 12 : L.pileTop + L.pileH + 1.4 * L.c}
+        text-anchor={wide ? "middle" : "start"}>
+        {missed ? "Missed! Let go over the bin" : binned === 0 ? "Drag me to the bin" : "Keep going!"}
+      </text>
     {/if}
 
     <!-- condition legend: a list while pouring, then one label per band -->
@@ -407,7 +435,7 @@ current position and then sent to its slot on the next frame, so the move still 
         <g transform="translate(11,0) scale({22 / 24}) translate(-12,-12)">
           <path d={SHAPES.tee.d} class="shape" class:g3={g === 3} style:--fill="var(--grade-{g})" />{@render wear(g, "tee", 0, 0)}
         </g>
-        <text x="28" dy="0.35em">{#if done}<tspan class="n">{counts.get(g)}</tspan><tspan dx="0.35em">{byGrade.get(g)?.label}</tspan>{:else}{byGrade.get(g)?.label}{/if}</text>
+        <text x="28" dy="0.35em">{#if done}<tspan class="n">{Math.round(byGrade.get(g)?.per100 ?? 0)}%</tspan><tspan dx="0.35em">{byGrade.get(g)?.label}</tspan>{:else}{byGrade.get(g)?.label}{/if}</text>
       </g>
     {/each}
 
@@ -418,13 +446,13 @@ current position and then sent to its slot on the next frame, so the move still 
         <path d="M{L.binX - 0.4 * L.c},{L.botY - PAD * L.c} h{-0.35 * L.c} V{wearTop} h{0.35 * L.c}" />
         {#if wide}
           <text x={L.binX - 1 * L.c} y={(L.botY - PAD * L.c + wearTop) / 2} text-anchor="end">
-            <tspan class="n" dy="-0.2em">{wearable} of {N} still wearable</tspan>
-            <tspan x={L.binX - 1 * L.c} dy="1.4em">including {looksNew} that looked new</tspan>
+            <tspan class="n" dy="-0.2em">{Math.round(facts.waste_wearable_share * 100)} in 100 wearable</tspan>
+            <tspan x={L.binX - 1 * L.c} dy="1.4em">including {Math.round(facts.waste_looks_new_share * 100)} in 100 that looked new</tspan>
           </text>
         {:else}
           <text class="callout" x={W / 2} y={L.pileTop + L.pileH / 2} text-anchor="middle">
-            <tspan class="n">{wearable} of {N} still wearable</tspan>
-            <tspan x={W / 2} dy="1.5em">including {looksNew} that looked new</tspan>
+            <tspan class="n">{Math.round(facts.waste_wearable_share * 100)} in 100 wearable</tspan>
+            <tspan x={W / 2} dy="1.5em">including {Math.round(facts.waste_looks_new_share * 100)} in 100 that looked new</tspan>
           </text>
         {/if}
       </g>
@@ -433,9 +461,7 @@ current position and then sent to its slot on the next frame, so the move still 
 </div>
 
 <div class="controls">
-  {#if !sorted && inPile.length}
-    <button onclick={pourRest}>Tip in the rest ({inPile.length})</button>
-  {:else if done}
+  {#if done}
     <button onclick={reset}>Empty the bin and try again</button>
   {/if}
   <span class="status" aria-live="polite">{done ? "Sorted: looks new at the bottom, beyond repair at the top." : `${binned} of ${N} garments in the bin`}</span>
@@ -444,6 +470,7 @@ current position and then sent to its slot on the next frame, so the move still 
 <p class="note">
   Each garment stands for about {Math.round(facts.waste_garments_graded / N)} graded garments. Wear marks show condition:
   pilling, a stain, a rip, holes{#if done}; 4–5 count as wearable ({fmtShare(facts.waste_wearable_share)}){/if}.
+  Percentages come from all {fmtInt(facts.waste_garments_graded)} graded garments; the icons round them to whole garments.
   About 1 in {Math.round(1 / facts.waste_price_tag_share)} still had its price tag on, hence {N} garments and one tag.
 </p>
 
@@ -512,7 +539,14 @@ current position and then sent to its slot on the next frame, so the move still 
   .pile-hit { fill: transparent; cursor: grab; touch-action: none; outline: none; }
   .pile-hit:hover, .pile-hit:focus-visible { fill: var(--wash); }
   .pile-hit:focus-visible { stroke: var(--series-1); stroke-width: 2; stroke-dasharray: 4 3; }
-  .hint { fill: var(--muted); font-weight: 600; animation: bob 1.6s ease-in-out infinite; }
+  .hint { fill: var(--ink); font-weight: 600; pointer-events: none; animation: bob 1.6s ease-in-out infinite; }
+  .hint.missed { fill: var(--worse); }
+  .guide { fill: none; stroke: var(--worse); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linecap: round; pointer-events: none; animation: march 900ms linear infinite; }
+  .guide-head { fill: var(--worse); }
+  @keyframes march { to { stroke-dashoffset: -13; } }
+  .drop-zone { pointer-events: none; }
+  .drop-zone text { fill: var(--muted); font-weight: 600; }
+  .drop-zone.target text { fill: var(--ink); }
   @keyframes bob { 50% { transform: translateY(3px); } }
 
   .key { opacity: 0.35; transition: opacity 300ms, transform 900ms cubic-bezier(.65,0,.35,1); }
@@ -543,6 +577,6 @@ current position and then sent to its slot on the next frame, so the move still 
 
   @media (prefers-reduced-motion: reduce) {
     .item, .item .y, .key, .lid { transition: none !important; }
-    .hint { animation: none; }
+    .hint, .guide { animation: none; }
   }
 </style>

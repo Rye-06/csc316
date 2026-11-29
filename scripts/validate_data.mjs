@@ -60,7 +60,7 @@ for (const r of dn) check(Math.abs(r.of100 - r.per100) < 1, `donations: ${r.dest
 
 // frame 6: recycling funnel
 const fn = T["recycling_funnel.csv"];
-check(fn[0].left_of100 === 100 && fn[0].count === facts.recycling_funnel_garments, "funnel starts at 100 / all garments");
+check(fn[0].left_of100 === 100 && fn[0].count === facts.recycling_funnel_garments, "funnel starts at 100 / every garment with fibre and layer counts");
 for (let i = 1; i < fn.length; i++) {
   check(fn[i].count <= fn[i - 1].count && fn[i].left_of100 <= fn[i - 1].left_of100, `funnel: step ${i} adds garments`);
   check(Math.abs(fn[i].left_of100 - fn[i].per100) < 1, `funnel: step ${i} whole count drifts from share`);
@@ -72,7 +72,18 @@ const wc = T["waste_condition.csv"];
 check(sum(wc, "count") === facts.waste_garments_graded, "waste_condition counts vs facts.waste_garments_graded");
 const wearable = sum(wc.filter((r) => r.grade >= 4), "count") / sum(wc, "count");
 check(near(wearable, facts.waste_wearable_share, 0.001), "facts.waste_wearable_share vs waste_condition.csv");
-check(sum(T["waste_icons.csv"], "count") === Math.round(1 / facts.waste_price_tag_share), "waste_icons add up to 1 / price-tag rate");
+for (const r of wc) check(String(r.wearable).toLowerCase() === String(r.grade >= 4), `waste_condition: grade ${r.grade} wearable flag`);
+check(near(wc.find((r) => r.grade === 5).count / facts.waste_garments_graded, facts.waste_looks_new_share, 0.001), "facts.waste_looks_new_share vs waste_condition.csv");
+// price tags: the rate behind "1 in N", and the condition most tagged garments were in (where the bin puts its tag)
+check(near(sum(wc, "price_tag") / facts.waste_garments_graded, facts.waste_price_tag_share, 0.0001), "facts.waste_price_tag_share vs waste_condition.csv");
+check(wc.reduce((a, b) => (b.price_tag > a.price_tag ? b : a)).grade === facts.waste_price_tag_grade, "facts.waste_price_tag_grade vs waste_condition.csv");
+for (const r of wc) check(r.price_tag >= 0 && r.price_tag <= r.count, `waste_condition: grade ${r.grade} price tags exceed garments`);
+const icons = T["waste_icons.csv"];
+check(sum(icons, "count") === Math.round(1 / facts.waste_price_tag_share), "waste_icons add up to 1 / price-tag rate");
+for (const r of wc) {
+  const n = sum(icons.filter((d) => d.grade === r.grade), "count");
+  check(Math.abs(n - (r.count / facts.waste_garments_graded) * sum(icons, "count")) < 1, `waste_icons: grade ${r.grade} has ${n} icons, out of proportion`);
+}
 
 // frame 4: growth + EU
 const gr = T["growth.csv"];
