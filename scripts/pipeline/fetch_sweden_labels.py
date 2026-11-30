@@ -1,7 +1,7 @@
 """Read only the JSON annotations out of the Swedish second-hand dataset (Zenodo 12518734, one 27 GB zip of images)
 with HTTP range requests, and write one row per labelled garment to <out_dir>/zenodo_labels.csv (path, station, usage).
 
-Run from fetch_all.sh:   python -I scripts/pipeline/fetch_sweden_labels.py data/raw/sweden
+Run from fetch_all.py or fetch_all.sh:   python -I scripts/pipeline/fetch_sweden_labels.py data/raw/sweden
 No images are downloaded: the zip's central directory (~16 MB) says where each of the ~32,000 small JSON files sits,
 and they are fetched 150 at a time as multi-range requests (~70 MB in total, a few minutes).
 The station is in each file's path: station1/station2 = Wargön Innovation's sorting plant, station3 = Myrorna's shops.
@@ -29,7 +29,9 @@ os.makedirs(OUT, exist_ok=True)
 
 
 def get(ranges, total):
-    """Fetch one or more inclusive byte ranges; returns their bytes in the same order."""
+    """Fetch one or more inclusive byte ranges; returns their bytes in the same order.
+    total is the size of the remote file, used to clip ranges that run past its end. Retries on rate limits (HTTP 429)
+    and network errors, up to 6 attempts; any other HTTP error is raised at once."""
     spec = ",".join(f"{a}-{b}" for a, b in ranges)
     for _ in range(6):
         req = urllib.request.Request(URL, headers={"Range": f"bytes={spec}", "User-Agent": "csc316-pipeline"})

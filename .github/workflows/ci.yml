@@ -1,5 +1,7 @@
 name: CI
 
+# Validates the data, type-checks and builds the site on every pull request and push to main.
+
 on:
   pull_request:
   push:

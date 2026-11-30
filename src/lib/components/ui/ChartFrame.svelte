@@ -1,17 +1,21 @@
 <!--
   Shared responsive SVG wrapper. Measures its container, applies margins, and hands the inner
   width/height to the visual through the `children` snippet, so each visual only draws.
-  Use D3 for scales/axes/shapes and Svelte for the DOM (or bind a <g> and let D3 draw into it).
+  Use D3 for scales, axes and shapes, and Svelte for the DOM. The SVG is never laid out narrower than 280 units;
+  in a smaller container it scales down.
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
 
   interface Props {
+    /** outer height as a fraction of outer width */
     aspect?: number;
     /** fixed outer height in px; overrides aspect (for row-based layouts that shouldn't shrink with width) */
     height?: number;
     margin?: { top: number; right: number; bottom: number; left: number };
+    /** accessible name for the chart: say what it shows, including the key values */
     label: string;
+    /** draws inside the margins; width and height are the inner plot size */
     children: Snippet<[{ width: number; height: number }]>;
   }
 

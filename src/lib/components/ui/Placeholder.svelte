@@ -1,5 +1,6 @@
 <!-- Stand-in for a storyboard frame whose chart is not built yet: the frame's headline number (real data) and the
-     planned design, inside a dashed box the same size as a chart, so the page layout and story read end to end. -->
+     planned design, inside a dashed box the same size as a chart, so the page layout and story read end to end.
+     Not currently used: every storyboard frame is built. Kept for drafting new frames. -->
 <script lang="ts">
   interface Props { stat: string; statLabel: string; plan: string; source: string }
   let { stat, statLabel, plan, source }: Props = $props();

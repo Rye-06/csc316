@@ -1,4 +1,4 @@
-"""Download the five raw datasets into data/raw/ (git-ignored). Python only: no bash, git or curl needed.
+"""Download the four raw datasets into data/raw/ (git-ignored). Python only: no bash, git or curl needed.
 
     python -I scripts/pipeline/fetch_all.py            # then: python -I scripts/pipeline/build_data.py data/raw public/data
 

@@ -1,3 +1,4 @@
+// Vite entry point: loads the global styles and mounts the story page into #app (see index.html).
 import { mount } from "svelte";
 import "./app.css";
 import App from "./App.svelte";

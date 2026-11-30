@@ -1,7 +1,7 @@
 <!-- Sketch 2 + storyboard frame 4: growth since 2000 (lines). Data: Ellen MacArthur Foundation 2017 (garments
 sold, wears per garment), EPA (US textile waste, short tons) and Eurostat env_wasgen (EU textile waste by sector).
-Main: x = year, y = growth index (first year = 100); one line per measure, dot = year with a real figure (series
-have different years), dashed baseline at 100. Side panel: EU textile waste from households vs textile factories in
+Main: x = year, y = growth index (first year = 100, labelled as % change); one line per measure, dot = year with a real
+figure (series have different years), dashed baseline at 0%. Side panel: EU textile waste from households vs textile factories in
 million tonnes, so households overtaking factories shows as a real crossing; a dashed segment bridges years Eurostat did
 not publish.
 Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists every measure that has a figure then.
@@ -17,11 +17,13 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   interface Props { data: GrowthRow[]; eu: EuWasteRow[] }
   let { data, eu }: Props = $props();
 
+  // `key` must match the series column in growth.csv.
   const series = [
     { key: "Garments sold", label: "Clothes sold (world)", color: "var(--series-1)" },
     { key: "US textile waste", label: "Textile waste (US)", color: "var(--series-2)" },
     { key: "Wears per garment", label: "Wears per item (world)", color: "var(--series-3)" },
   ];
+  // Rows grouped by series, each sorted by year, so the first/last helpers can index directly.
   const bySeries = $derived(group([...data].sort((a, b) => a.year - b.year), (d) => d.series));
   const pts = (k: string) => bySeries.get(k) ?? [];
   const firstOf = (k: string) => pts(k)[0];
@@ -62,6 +64,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   }
   const nearest = (year: number) => years.reduce((a, b) => (Math.abs(b - year) < Math.abs(a - year) ? b : a));
 
+  // Arrow keys step between years that have data, not calendar years. xpos maps a year to its x position.
   function onKey(e: KeyboardEvent, el: Element, xpos: (y: number) => number, w: number) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();

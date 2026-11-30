@@ -30,6 +30,10 @@ current position and then sent to its slot on the next frame, so the move still 
 
   // garment icons (SHAPES, ORDER) are shared with frame 6 in ./garments.ts
 
+  // A garment's life: pile -> hand (while held) -> fall (into its landing slot) -> sorted. A tap, Enter/Space or Skip
+  // adds a toss (thrown up to the bin's mouth) before the fall.
+  // pileIdx = place in the shuffled pile; sortSlot = final sorted slot; slot = landing slot (-1 until binned);
+  // armed = false while `from` holds it in place for one frame, so the CSS transition has a starting point.
   type Phase = "pile" | "hand" | "toss" | "fall" | "sorted";
   interface Item {
     id: number; grade: number; garment: Garment;
@@ -39,6 +43,7 @@ current position and then sent to its slot on the next frame, so the move still 
     dur: number; delay: number; ease: string; easeY: string;
   }
 
+  /** One Item per icon, with a fixed seed so the pile looks the same on every visit. */
   function makeItems(): Item[] {
     const rnd = mulberry32(316);
     const list = icons.flatMap((r) => Array.from({ length: r.count }, () => ({ grade: r.grade, garment: r.garment })));
@@ -136,6 +141,7 @@ current position and then sent to its slot on the next frame, so the move still 
     return out;
   });
 
+  /** Centre of a bin slot. Slot 0 is bottom left; rows fill upward. */
   function slotPos(slot: number) {
     const { c, binX, botY } = L;
     const row = Math.floor(slot / COLS), col = slot % COLS;
@@ -143,6 +149,7 @@ current position and then sent to its slot on the next frame, so the move still 
   }
   const mouth = $derived({ x: L.binX + L.topW / 2, y: L.rimY - 1.2 * L.c });
 
+  /** Where a garment should be drawn now (position and rotation), based on its phase. */
   function pos(it: Item) {
     const { c } = L;
     if (!it.armed && it.from) return it.from;
@@ -175,6 +182,7 @@ current position and then sent to its slot on the next frame, so the move still 
   // ---------------------------------------------------------------- moving garments
   function grab() { return inPile.slice(0, HANDFUL); }
 
+  /** Send a handful to the next free slots; `toss` first throws it up to the bin's mouth. */
   function intoBin(hand: Item[], toss: boolean) {
     hand.forEach((it, k) => {
       it.slot = nextSlot++;
@@ -191,6 +199,7 @@ current position and then sent to its slot on the next frame, so the move still 
     });
   }
 
+  /** Once everything has landed: pause, sort into condition bands, then set `done`. */
   function finish() {
     if (sorted) return;
     sorted = true;
@@ -222,6 +231,7 @@ current position and then sent to its slot on the next frame, so the move still 
   const local = (e: PointerEvent) => { const r = svgEl.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const isOverBin = (p: { x: number; y: number }) => p.x > L.binX - L.c && p.x < L.binX + L.topW + L.c && p.y < L.botY;
 
+  // Drag and drop. A short press without movement counts as a tap and tosses the handful in.
   function onDown(e: PointerEvent) {
     if (!inPile.length) return;
     // capture on the svg, not the pile's hit area: grabbing the last handful removes that element mid-drag

@@ -4,7 +4,8 @@ Top: one row per fabric, two panels (CO2, water scarcity). Arrow starts at the 1
 A fabric within ±2% on both measures (95/5 stretch cotton) is named in the text, not charted. Figures are the pipeline's full
 factory chain with material losses.
 Right column: how common the fibre mix is in the Norway post-consumer data (circle area = garments counted).
-Bottom: absolute footprint per kg of fabric, one bar per fabric in the same colours; worse is also hatched.
+Below, in a collapsed "totals" section: absolute footprint per kg of fabric, one bar per fabric in the same colours;
+worse is also hatched.
 Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it down by factory step.
 -->
 <script lang="ts">
@@ -23,8 +24,10 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     { key: "cotton", fabric: "100% cotton" },
     { key: "polyester", fabric: "100% polyester" },
   ] as const;
-  const base: "cotton" | "polyester" = "cotton"; // the story compares with 100% cotton
+  // Fixed, with no UI to change it: the story compares with 100% cotton. The data also holds the vs-polyester columns.
+  const base: "cotton" | "polyester" = "cotton";
 
+  // co2_pct / water_pct = % change against the chosen baseline.
   type Row = BlendRow & { co2_pct: number; water_pct: number };
   const rows: Row[] = $derived(data.map((d) => ({
     ...d,
@@ -38,6 +41,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   const shown = $derived(rows.filter((d) => !isSimilar(d)));
   const others = $derived(shown.filter((d) => d.fabric !== baseline.fabric));
   const charted = $derived([baseline, ...others]); // the baseline row gives the Norway counts their reference
+  // "Worst" = largest combined % increase across both measures; it drives the headline.
   const score = (d: Row) => d.co2_pct + d.water_pct;
   const worst = $derived(others.reduce((a, b) => (score(b) > score(a) ? b : a)));
   const stepsOf = (fabric: string) => steps.filter((s) => s.fabric === fabric);
@@ -56,6 +60,8 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     { key: "water_m3", pct: "water_pct", title: "Water scarcity per kg", unit: "m³ world-eq", fmt: fmtTwo, tint: "t-water" },
   ] as const;
 
+  // tone: class and colour for a % change. split: break a fabric name at its first space into two axis-label lines.
+  // The pointer handlers below make the tooltip follow the cursor.
   const tone = (v: number) => (Math.abs(v) <= SAME ? "same" : v > 0 ? "worse" : "better");
   const split = (name: string) => { const i = name.indexOf(" "); return i < 0 ? [name] : [name.slice(0, i), name.slice(i + 1)]; };
   const enter = (d: Row, e: PointerEvent) => { hovered = d.fabric; tip = { x: e.clientX, y: e.clientY }; };

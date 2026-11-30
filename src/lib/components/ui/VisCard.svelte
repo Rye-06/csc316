@@ -5,6 +5,7 @@ the answer as a message (title), the chart, then a footer naming the dataset.
 <script lang="ts">
   import type { Snippet } from "svelte";
 
+  // frame: storyboard number. question: kicker text. source: dataset credit in the footer. id: link target.
   interface Props {
     title: string; frame: number; id?: string; blurTitle?: boolean; children: Snippet;
     question?: string; source?: string;
