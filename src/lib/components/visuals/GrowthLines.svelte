@@ -79,7 +79,6 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   const euBy = $derived(group([...eu].sort((a, b) => a.year - b.year), (d) => d.sector));
   const euPts = (k: string) => euBy.get(k) ?? [];
   const euLast = (k: string) => euPts(k)[euPts(k).length - 1];
-  const euTotal = (end: 0 | 1) => euSectors.reduce((s, c) => s + (end ? euLast(c.key) : euPts(c.key)[0]).tonnes, 0) / 1e6;
   const crossover = $derived(euPts("Households").find((h) => {
     const f = euPts("Textile & clothing factories").find((x) => x.year === h.year);
     return f && h.tonnes > f.tonnes;
@@ -173,9 +172,8 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   <aside class="inset">
     <p class="inset-title">In the EU, the waste moved into homes</p>
     <p class="inset-sub">
-      Total EU waste from these two fell, from {fmtOne(euTotal(0))} to {fmtOne(euTotal(1))} million tonnes. But <strong class="hh-t">households</strong> rose <strong class="hh-t">{Math.round(euLast("Households").index - 100)}%</strong>
-      to {fmtOne(euLast("Households").tonnes / 1e6)} million tonnes by {euLast("Households").year}, while <strong>factories</strong> fell
-      <strong>{fmtPct(euLast("Textile & clothing factories").index - 100).replace("−", "")}</strong>.{#if crossover}{" "}Households passed factories by {crossover.year}.{/if}
+      {euPts("Households")[0].year}–{euLast("Households").year}: <strong class="hh-t">households up {Math.round(euLast("Households").index - 100)}%</strong>,
+      textile and clothing factories <strong>down {fmtPct(euLast("Textile & clothing factories").index - 100).replace("−", "")}</strong>.
     </p>
     <ChartFrame label="EU textile waste in million tonnes, {euPts('Households')[0].year} to {euLast('Households').year}: households {fmtOne(euPts('Households')[0].tonnes / 1e6)} to {fmtOne(euLast('Households').tonnes / 1e6)}, textile factories {fmtOne(euPts('Textile & clothing factories')[0].tonnes / 1e6)} to {fmtOne(euLast('Textile & clothing factories').tonnes / 1e6)}{crossover ? `; households overtook factories by ${crossover.year}` : ''}." aspect={0.78} margin={{ top: 26, right: 90, bottom: 26, left: 34 }}>
       {#snippet children({ width, height })}
@@ -208,8 +206,8 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
       {/snippet}
     </ChartFrame>
     <p class="inset-note">
-      Factories = NACE C13–C15, waste W076. Dashed = no household data. {euLast("Households").year} is imputed by Eurostat. Most of the factory drop is 2006–2008, when the
-      industry classification changed, so part may not be real. Part of the household rise may be better collection ahead of the EU's 2025 separate-collection requirement.
+      Dashed = no household data. {euLast("Households").year} is Eurostat-imputed. Part of the factory drop may be a 2008 reclassification;
+      part of the household rise may be better collection.
     </p>
   </aside>
 </div>
