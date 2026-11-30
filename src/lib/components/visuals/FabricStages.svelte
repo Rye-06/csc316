@@ -16,6 +16,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
   interface Props { data: TshirtStageRow[]; facts: Facts }
   let { data, facts }: Props = $props();
 
+  // Factory process order. Each key must match the stage column in tshirt_stages.csv; cls picks the shade.
   const STAGES = [
     { key: "spinning", label: "Spinning yarn", cls: "s1" },
     { key: "knitting", label: "Knitting fabric", cls: "s2" },
@@ -36,6 +37,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
   const sewingShare = $derived(sum(data.filter((d) => d.stage === "sewing"), (d) => d.co2_kg) / sum(data, (d) => d.co2_kg));
   const sewingGrams = $derived(Math.round((data.find((d) => d.material === "cotton" && d.stage === "sewing")?.co2_kg ?? 0) * kg * 1000));
 
+  // shown = the build-up has started (immediately under reduced motion). focus = highlighted step in every bar.
   let shown = $state(reducedMotion());
   let focus = $state<string | null>(null);
   let tip = $state<{ x: number; y: number; m: string; s: string } | null>(null);
@@ -72,6 +74,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
       {@const fabricTop = y(last.segs[2].y1)}
       {@const sewY = y(last.segs[3].y1)}
 
+      <!-- segment index 3 is sewing: it gets a minimum height so the sliver stays visible -->
       {#each y.ticks(4) as t (t)}
         <g class="tick" transform="translate(0,{y(t)})"><line x1="0" x2={width - noteW} /><text x="-8" dy="0.32em" text-anchor="end">{t}</text></g>
       {/each}

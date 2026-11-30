@@ -23,7 +23,7 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
   function play() {
     if (reducedMotion()) { shown = true; count = wearable; return; }
     shown = true;
-    // count up once the receipt has printed and been stamped
+    // count up once the receipt has printed and been stamped (2100 ms follows the CSS timings below: keep them in step)
     timer = setTimeout(() => {
       const t0 = performance.now(), dur = 1100;
       const tick = (t: number) => {

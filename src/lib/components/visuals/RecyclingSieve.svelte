@@ -48,6 +48,7 @@ is the data. -->
     wait: number;                                 // seconds before it starts to fall, so drops are staggered
     shown: boolean;                               // shows why it was stopped (or green, in the tray)
   }
+  /** The 100 garments in a shuffled order. The seed is fixed, so every visit starts the same way. */
   function makeBodies(): Body[] {
     const rnd = mulberry32(62);
     const list = icons.flatMap((r) => Array.from({ length: r.count }, () => ({ fails: r.fails_at, garment: r.garment })));
@@ -59,7 +60,7 @@ is the data. -->
   }
   let bodies = $state<Body[]>(makeBodies());
   let stacks = $state<number[][]>([]); // garment ids on each level, bottom row first
-  let slotOf: number[] = [];
+  let slotOf: number[] = []; // garment id -> its position in that level's stack
   const restack = (k: number) => stacks[k].forEach((id, i) => (slotOf[id] = i));
   function resetStacks() {
     stacks = [bodies.map((b) => b.id), [], [], [], []];
@@ -92,6 +93,7 @@ is the data. -->
     return `M${x0},${top} V${L.rim} Q${x0},${L.bottom} ${x0 + 0.5 * c},${L.bottom} H${x1 - 0.5 * c} Q${x1},${L.bottom} ${x1},${L.rim} V${top}`;
   });
 
+  /** Resting position of the garment in `slot` of a level holding `count` garments; each row is centred. */
   function slotXY(level: number, slot: number, count: number) {
     const L = LV[level];
     const row = Math.floor(slot / L.n), col = slot % L.n;
@@ -122,6 +124,7 @@ is the data. -->
   onDestroy(() => { cancelAnimationFrame(raf); clearTimers(); });
   function kick() { if (!raf && !reduce) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
+  /** One animation frame: move falling garments and shaken sieves, then stop once everything is at rest. */
   function tick(now: number) {
     const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000)); last = now;
     const g = 150 * c; // gravity in px/s², scaled with the drawing so it looks the same at every size
@@ -240,6 +243,7 @@ is the data. -->
   const inSieve = (k: number, p: { x: number; y: number }) =>
     k >= 0 && Math.abs(p.x - cx) < LV[k].rx + c && p.y > LV[k].top - 0.6 * c && p.y < LV[k].bottom + 0.4 * c;
 
+  // Pointer events live on the svg: swinging the active sieve side to side shakes it; a tap shakes it once.
   function onDown(e: PointerEvent) {
     if (active < 0 || auto) return;
     const p = local(e);

@@ -36,10 +36,11 @@ LOG = []        # cleaning log: one row per cleaning step
 
 
 class PipelineError(Exception):
-    pass
+    """A failed schema or output check. It stops the run."""
 
 
 def check(cond, msg):
+    """Raise PipelineError with msg unless cond is true (unlike assert, this still runs under python -O)."""
     if not cond:
         raise PipelineError(msg)
 
@@ -57,6 +58,7 @@ def log(dataset, step, before, after, note=""):
 
 
 def output(name, df):
+    """Queue a table for writing; nothing reaches OUT until all output checks pass."""
     outputs[name] = df
 
 
@@ -71,6 +73,8 @@ def largest_remainder(counts, total):
 # ================================================================ Carbonfact
 print("Carbonfact")
 def carbonfact():
+    """Read the per-process impact scores into {descriptor: (GHG, WTU, input_kg)}.
+    input_kg is the kg of input needed per kg of output (1 when the file leaves it blank)."""
     rows, n_bad = {}, 0
     for proc in ["spinning", "weaving", "knitting", "dyeing", "finishing", "textile-assembly"]:
         path = os.path.join(RAW, "carbonfact", "datasets", proc, "impact-scores.csv")
@@ -244,6 +248,7 @@ facts["norway_with_fibre_label"] = int((NOR["fibres"].map(len) > 0).sum())
 facts["norway_blend_share"] = round(float((NOR["fibres"].map(len) > 1).sum() / (NOR["fibres"].map(len) > 0).sum()), 3)
 
 # Frame 2: footprint of making a knitted T-shirt, by stage, per kg of garment (material losses applied)
+# Wool is not in SPIN or DYE (no woven fabric uses it), so its two datasets are looked up here.
 TSHIRT_STEPS = lambda fibre: [
     ("spinning", SPIN.get(fibre) or cf("SPINNING/RING#ANIMAL_FIBERS/WOOL_WORSTED?DTEX=150@")),
     ("knitting", cf("KNITTING/CIRCULAR#ANY?DTEX=150@")),
@@ -261,7 +266,7 @@ fabric_share = stages[stages.stage != "sewing"].co2_kg.sum() / stages.co2_kg.sum
 facts["fabric_making_share_of_factory_co2"] = round(float(fabric_share), 3)
 facts["sewing_share_of_factory_co2"] = round(1 - float(fabric_share), 3)
 
-# T-shirt used by the novel view: median weight of the T-shirts in the Norway data (weights outside 0-10 kg removed)
+# The story's T-shirt (frames 1, 2, 8 and 9): median weight of the T-shirts in the Norway data (weights outside 0-10 kg removed)
 tees = NOR.loc[NOR[KIND] == 1, WEIGHT].dropna()
 check(len(tees) > 1000, f"norway: only {len(tees)} T-shirts with a weight")
 tshirt_kg = float(tees.median()) / 1000
@@ -321,6 +326,7 @@ output("waste_icons.csv", pd.DataFrame(icons))
 facts["waste_price_tag_grade"] = int(tagged.mode().iloc[0])  # the condition most price-tagged garments were in
 
 # Frame 6: how many garments are simple enough for fibre-to-fibre recycling (sequential filters)
+# A missing trim or decoration count is treated as 0 (none).
 num = lambda c: NOR[c].fillna(0)
 known = NOR[NOR[NFIB].notna() & NOR[NLAY].notna()].copy()
 log("norway", "recycling funnel: garments with known fibre and layer counts", len(NOR), len(known),
@@ -332,6 +338,7 @@ trims = sum(num(c) for c in ["Number of velcro  (0,1+)", "Number of metal button
 # coatings and decorations that contaminate the fibre stream
 decor = sum(num(c) for c in ["Sequins (0,1)", "Number of pearls (0,1+)", "Membrane (0,1)", "Reflector (0,1+)",
                              "All over printed (0,1)", [c for c in NOR.columns if c.startswith("Print >")][0]]).loc[known.index]
+# Each filter builds on the previous mask (steps[-1][1]), so the counts only go down.
 steps = [("Garments with fibre and layer counts", pd.Series(True, index=known.index)),
          ("Single fibre (no blends)", known[NFIB] == 1)]
 steps.append(("One layer", steps[-1][1] & (known[NLAY] == 1)))

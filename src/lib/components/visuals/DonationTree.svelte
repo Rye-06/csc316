@@ -20,6 +20,7 @@ or runs off the card, whatever the font. -->
   interface Props { data: DonationRow[]; items: number }
   let { data, items }: Props = $props();
 
+  // Wording and style per destination. Keys must match the destination column in donations.csv.
   // `wrap`: the detail split over two lines, for when the label column has to be narrower
   const LOOK: Record<string, { short: string; detail: string; wrap?: string[]; cls: string }> = {
     "Reuse in Sweden": { short: "sorted for reuse in Sweden", detail: "meant for Swedish second-hand", cls: "d-local" },
@@ -119,6 +120,7 @@ or runs off the card, whatever the font. -->
     };
   })));
 
+  /** SVG path of a branch: from its slice of the source grid to its destination block, 1 garment = k px thick. */
   function ribbon(g: (typeof groups)[number]) {
     const x0 = 10 * cs + 4, x1 = destX - 4, mx = (x0 + x1) / 2;
     const a0 = srcY + g.start * k, a1 = a0 + g.of100 * k;
@@ -133,6 +135,7 @@ or runs off the card, whatever the font. -->
   onDestroy(() => timers.forEach(clearTimeout));
   const landAt = (id: number) => id * STEP + TRAVEL;
   const groupDone = (g: (typeof groups)[number]) => landAt(g.start + g.of100 - 1);
+  /** Start or replay the stream. Waits two frames so the dots are drawn back at the source before they move. */
   function play() {
     timers.forEach(clearTimeout); timers = [];
     if (reducedMotion()) { run = 2; return; }

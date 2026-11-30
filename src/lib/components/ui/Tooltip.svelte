@@ -6,6 +6,8 @@
   interface Props { x: number; y: number; visible: boolean; children: Snippet }
   let { x, y, visible, children }: Props = $props();
 
+  // Measured size of the rendered tooltip, needed to decide when to flip it. It sits 16px from the pointer and flips
+  // when it would come within 8px of the right or bottom edge.
   let tipWidth = $state(0);
   let tipHeight = $state(0);
   const left = $derived(x + 16 + tipWidth > window.innerWidth - 8 ? x - 16 - tipWidth : x + 16);

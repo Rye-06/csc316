@@ -4,9 +4,16 @@ import type {
   WasteConditionRow, WasteIconRow,
 } from "./types";
 
+/** Path to a file in public/data. BASE_URL keeps it valid when the site is served from a sub-path. */
 const url = (file: string) => `${import.meta.env.BASE_URL}data/${file}`;
 
-// autoType converts numeric columns; strings (fabric, series, ...) stay strings.
+/**
+ * Load every cleaned data file in parallel. Rejects if any request fails, so the page shows one error message
+ * instead of a partly filled story. Row types are asserted, not checked at runtime: when the pipeline changes a
+ * column, update types.ts and scripts/validate_data.mjs to match.
+ */
+// autoType converts numeric columns; strings (fabric, series, ...) stay strings. The pipeline writes booleans as
+// "True"/"False", which autoType leaves as text, so `wearable` is converted by hand.
 export async function loadDataset(): Promise<Dataset> {
   const [blends, blendSteps, growth, euWaste, wasteCondition, wasteIcons, tshirtStages, donations, funnel, funnelIcons, cleaningLog, facts] = await Promise.all([
     csv(url("blends.csv"), autoType) as Promise<BlendRow[]>,

@@ -18,15 +18,18 @@ of UK women, 2015). Production only: washing is not included.
   let { facts }: Props = $props();
 
   const uid = $props.id();
+  // MAX = upper end of the stepper, slider and curve.
   const MAX = 100;
   const co2g = $derived(facts.tshirt_factory_co2_kg * 1000);
   const water = $derived(facts.tshirt_water_litres);
   let wears = $state(1);
+  /** Change the selected wear count by d, kept between 1 and MAX. */
   const step = (d: number) => { wears = Math.max(1, Math.min(MAX, wears + d)); };
   // 0% = red (1 wear), 100% = green (MAX wears)
   const green = (n: number) => `color-mix(in oklch, var(--better) ${Math.round((Math.log(n) / Math.log(MAX)) * 100)}%, var(--worse))`;
 
   const ref = $derived(facts.wears_reference);
+  // Preset buttons: the survey reference and twice that, then two example wear counts.
   const presets = $derived([
     { n: ref, label: `${ref} wears`, note: "UK survey, 2015" },
     { n: ref * 2, label: `${ref * 2} wears`, note: "twice as often" },
@@ -42,6 +45,7 @@ of UK women, 2015). Production only: washing is not included.
   const TOP = 4, BOTTOM = 214;
   const slices = $derived(scaleBand<number>().domain(range(wears)).range([TOP, BOTTOM]).paddingInner(wears === 1 ? 0 : wears > 40 ? 0.35 : 0.18)); // 1 wear: no gaps, a solid shirt
 
+  /** Press or drag on the curve to select the nearest wear count (hovering alone does nothing). */
   function setFromCurve(e: PointerEvent & { currentTarget: SVGRectElement }, x: ScaleLinear<number, number>) {
     if (e.type === "pointermove" && e.buttons !== 1) return;
     const n = Math.round(x.invert(pointer(e, e.currentTarget)[0]));

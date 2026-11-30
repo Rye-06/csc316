@@ -16,8 +16,10 @@
   import SoWhat from "./lib/components/visuals/SoWhat.svelte";
   import { fmtInt, fmtShare } from "./lib/utils/format";
 
+  // One shared promise: the {#await} block below handles the loading and error states.
   const dataset = loadDataset();
 
+  // Story-arc stages for the top nav. Each id must match an element id in the markup below.
   const stages = [
     { id: "top", label: "Setting", short: "Hook" },
     { id: "making", label: "Rising insights", short: "Insights" },
@@ -183,6 +185,7 @@
 {/await}
 
 <style>
+  /* sticky top bar: title and story arc */
   .topnav {
     position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 10px 20px;
     background: var(--card); border-bottom: 1px solid var(--axis);
@@ -195,9 +198,12 @@
     :global(.chapter), :global(article[data-frame]), #aha { scroll-margin-top: 104px !important; }
   }
 
+  /* loading and error states */
   .loading { max-width: 960px; margin: 80px auto; padding: 0 20px; color: var(--muted); }
   .error { color: var(--worse); }
 
+  /* frame 1: hero. fillup ends at a hand-set translateY(61.7%), chosen so the water fills 33% of the shirt's area;
+     it does not follow the data, so recompute it if the blue-water share changes. */
   .hero {
     max-width: 1040px; margin: 0 auto; padding: clamp(48px, 10vh, 120px) 20px clamp(40px, 8vh, 96px);
     display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; scroll-margin-top: 60px;
@@ -221,6 +227,7 @@
     :global(html:not(.motion)) .fillwater { animation: none; transform: translateY(61.7%); }
   }
 
+  /* chapters: each one sets --acc, which its headings and frame cards inherit */
   main { max-width: 1000px; margin: 0 auto; padding: 0 20px 40px; }
   .chapter { padding-top: 32px; scroll-margin-top: 56px; --acc: var(--acc-1); }
   .c2 { --acc: var(--acc-2); }
@@ -234,6 +241,7 @@
 
   #aha { scroll-margin-top: 56px; }
 
+  /* closing checklist */
   .checklist { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; }
   .checklist h3 { margin: 0 0 12px; font-size: var(--t-title); font-weight: 600; color: var(--acc-3); }
   .checklist li strong { color: var(--acc-3); }
@@ -242,6 +250,7 @@
   .checklist li span { color: var(--better); font-weight: 600; }
   .checklist a { font-size: var(--t-label); color: var(--faint); margin-left: 4px; }
 
+  /* sources footer */
   .footer { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; border-top: 1px solid var(--rule); color: var(--muted); font-size: var(--t-label); }
   .footer h2 { font-size: var(--t-body); font-weight: 600; color: var(--acc-1); }
   .footer ul { padding-left: 18px; }
