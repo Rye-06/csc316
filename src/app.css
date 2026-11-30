@@ -64,7 +64,7 @@
     --card: #1a1a19;
     --ink: #f0efec;
     --muted: #c3c2b7;
-    --faint: #898781;
+    --faint: #9a988f; /* >= 5:1 on --card and on the lighter panels (--wash, tinted bands): small text */
     --rule: #2c2c2a;
     --axis: #383835;
     --wash: rgba(255, 255, 255, 0.05);
@@ -102,7 +102,7 @@
   --card: #1a1a19;
   --ink: #f0efec;
   --muted: #c3c2b7;
-  --faint: #898781;
+  --faint: #9a988f;
   --rule: #2c2c2a;
   --axis: #383835;
   --wash: rgba(255, 255, 255, 0.05);
