@@ -39,6 +39,14 @@
   --grade-4: #21a98f;
   --grade-5: #2659c4;
   --bin: #33433d;
+  /* frame 6: what stops a garment at each recycling check, and green = passes all four. Validated as a set in sieve
+     order (dataviz validator, light: CVD ΔE >= 16.3, normal-vision >= 19.6; yellow and magenta sit below 3:1, so every
+     sieve is labelled and each reason also has its own mark) */
+  --stop-1: #eb6834; /* blends */
+  --stop-2: #6250d6; /* lined or padded */
+  --stop-3: #eda100; /* hard parts */
+  --stop-4: #e87ba4; /* coated or decorated */
+  --recyclable: #008300;
   /* Type: one family (--font) everywhere, four sizes and two weights (400, 600) in any one frame.
      label = axes, legends, notes, tooltips, kickers (the smallest text on the page: 14px);
      body = prose, headlines and the nav; title = frame titles; display = big numbers. */
@@ -85,6 +93,7 @@
     --grade-4: #22b899;
     --grade-5: #5a95f2;
     --bin: #56685f;
+    --stop-1: #d95926; --stop-2: #9085e9; --stop-3: #c98500; --stop-4: #d55181; --recyclable: #0ca30c; /* dark: all checks pass */
   }
 }
 :root[data-theme="dark"] {
@@ -122,6 +131,7 @@
   --grade-4: #22b899;
   --grade-5: #5a95f2;
   --bin: #56685f;
+  --stop-1: #d95926; --stop-2: #9085e9; --stop-3: #c98500; --stop-4: #d55181; --recyclable: #0ca30c;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }

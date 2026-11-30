@@ -2,10 +2,10 @@
 stream, condition graded 1-5 (waste_condition.csv), shown as N garments by condition and garment type (waste_icons.csv).
 N (135) is as many garments as it takes for one to carry a price tag, so the single tagged garment is the true rate.
 The reader drags handfuls from a pile of grey, unsorted garments into a wheelie bin (or taps the pile / presses Enter).
-Each garment shows its condition when it lands: a colour plus wear marks (pilling, a stain, a rip, holes). An arrow points from the pile to the bin until the pile is gone; there is no skip button, so every garment goes in by
-hand. Once all are
+Each garment shows its condition when it lands: a colour plus wear marks (pilling, a stain, a rip, holes). An arrow points from the pile to the bin until the pile is gone; a small "Skip" button tips the rest in for readers who
+want the data fast. Hovering or tapping a legend key picks out its garments in the bin (the pile stays solid). Once all are
 in, they sort themselves: looks new (5) at the bottom up to beyond repair (1) at the top, the legend slides to label each
-band, and `done` turns true (the page un-blurs the frame title then). Narrow screens use 9 columns and put the legend
+band, and `done` turns true (the page un-blurs the frame title then, and the headline's locked numbers open). Narrow screens use 9 columns and put the legend
 under the bin so the garments stay readable.
 Drawing layers: bin body, then garments inside the bin, then rim and lid, then the pile and the garments in hand, so a
 garment dropped from above falls behind the rim. A garment moving into the bin is re-created in the inside layer at its
@@ -13,28 +13,22 @@ current position and then sent to its slot on the next frame, so the move still 
 <script lang="ts">
   import { onDestroy } from "svelte";
   import Tooltip from "../ui/Tooltip.svelte";
+  import Locked from "../ui/Locked.svelte";
   import { fmtInt, fmtShare } from "../../utils/format";
   import type { Facts, Garment, WasteConditionRow, WasteIconRow } from "../../data/types";
+  import { SHAPES, ORDER, mulberry32 } from "./garments";
 
   interface Props { icons: WasteIconRow[]; condition: WasteConditionRow[]; facts: Facts; done?: boolean; placed?: number }
   let { icons, condition, facts, done = $bindable(false), placed = $bindable(0) }: Props = $props();
 
   const uid = $props.id();
+  const LOCK_NOTE = "hidden until every garment is in the bin";
   const N = $derived(icons.reduce((s, r) => s + r.count, 0));
   const HANDFUL = $derived(Math.ceil(N / 5));
   // bin proportions in units of one garment cell (c)
   const PAD = 0.35, TAPER = 0.6, HEAD = 1, RIM = 0.6, LID = 0.7, LID_OPEN = 16;
 
-  // at = a point on the garment's body where its wear marks go (24-unit icon box)
-  const SHAPES: Record<Garment, { d: string; detail?: string; name: string; at: [number, number] }> = {
-    tee: { name: "T-shirt, top or shirt", d: "M8 3 4.5 4.5 1.5 9 4.5 10.8 6 9.6V21h12V9.6l1.5 1.2L22.5 9 19.5 4.5 16 3c-1.6 2.2-6.4 2.2-8 0Z", at: [12, 15] },
-    sweater: { name: "Sweater or cardigan", d: "M8 3 4.5 4 2.2 9.5 1.6 20.5h3L6 11.5V21h12v-9.5l1.4 9h3l-.6-11L19.5 4 16 3c-1.6 2-6.4 2-8 0Z", detail: "M6 19.4h12", at: [12, 14] },
-    jacket: { name: "Jacket or coat", d: "M8.5 2.5 4.5 4 2.2 9.5 1.6 20.5h3L6 11.5V21h12v-9.5l1.4 9h3l-.6-11L19.5 4l-4-1.5L12 8Z", detail: "M12 8v13", at: [12, 15] },
-    trousers: { name: "Trousers or shorts", d: "M6 2h12l1.6 20h-5.4L12 9.5 9.8 22H4.4Z", at: [12, 6.5] },
-    dress: { name: "Dress or skirt", d: "M9 2h1.6l1.4 2.4L13.4 2H15l-.4 5.4 1.2 1.8L20.5 22h-17l4.7-12.8 1.2-1.8Z", at: [12, 16] },
-    other: { name: "Other: hats, gloves, scarves, baby clothes…", d: "M8 2h6v11l5 3.5c2 1.6 1.4 5.2-1.6 5.3-.8 0-1.6-.3-2.4-.8L9.2 17C8.4 16.4 8 15.7 8 14.8Z", at: [11, 8] },
-  };
-  const ORDER: Garment[] = ["tee", "sweater", "jacket", "dress", "trousers", "other"];
+  // garment icons (SHAPES, ORDER) are shared with frame 6 in ./garments.ts
 
   type Phase = "pile" | "hand" | "toss" | "fall" | "sorted";
   interface Item {
@@ -43,12 +37,6 @@ current position and then sent to its slot on the next frame, so the move still 
     offX: number; offY: number; jr: number; jx: number;
     phase: Phase; armed: boolean; from: { x: number; y: number; r: number } | null; landed: boolean;
     dur: number; delay: number; ease: string; easeY: string;
-  }
-
-  // deterministic randomness so the pile looks the same on every visit
-  function mulberry32(a: number) {
-    return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
 
   function makeItems(): Item[] {
@@ -212,9 +200,20 @@ current position and then sent to its slot on the next frame, so the move still 
     });
   }
 
+  // for readers who want the data fast: tip the rest of the pile in, a handful at a time, without dragging
+  function pourRest() {
+    missed = false;
+    const rest = [...inPile];
+    for (let i = 0; i < rest.length; i += HANDFUL) {
+      const batch = rest.slice(i, i + HANDFUL);
+      later((i / HANDFUL) * 450, () => intoBin(batch, true));
+    }
+  }
+
   function reset() {
     timers.forEach(clearTimeout); timers = [];
     items = makeItems(); nextSlot = 0; sorted = false; done = false; dragging = false; missed = false;
+    hover = null; pinned = null;
   }
 
   let svgEl: SVGSVGElement;
@@ -283,6 +282,29 @@ current position and then sent to its slot on the next frame, so the move still 
   const wearable = $derived((counts.get(4) ?? 0) + (counts.get(5) ?? 0));
   const wearTop = $derived(L.botY - PAD * L.c - (wearable / COLS) * L.c);
 
+  // ---------------------------------------------------------------- legend highlight
+  // Hovering (or keyboard-focusing) a key picks out its garments and dims the rest; a click or tap pins it, so it works on
+  // phones too. A condition only matches garments that have landed, so the highlight never shows a colour early.
+  type Pick = { kind: "grade"; v: number } | { kind: "garment"; v: Garment };
+  const gradePick = (v: number): Pick => ({ kind: "grade", v });
+  const garmentPick = (v: Garment): Pick => ({ kind: "garment", v });
+  let hover = $state<Pick | null>(null);
+  let pinned = $state<Pick | null>(null);
+  const hl = $derived(hover ?? pinned);
+  const same = (a: Pick | null, b: Pick) => !!a && a.kind === b.kind && a.v === b.v;
+  const picks = (it: Item, p: Pick) => (p.kind === "garment" ? it.garment === p.v : it.landed && it.grade === p.v);
+  const lit = (it: Item) => !hl || picks(it, hl);
+  const pin = (p: Pick) => { pinned = same(pinned, p) ? null : p; };
+  // keyboard focus previews like hover; a mouse click also focuses the key, so only :focus-visible counts
+  const focusPick = (e: FocusEvent, p: Pick) => { if ((e.currentTarget as Element).matches(":focus-visible")) hover = p; };
+  const hlText = $derived.by(() => {
+    const p = hl;
+    if (!p) return "";
+    const label = p.kind === "grade" ? byGrade.get(p.v)?.label ?? "" : SHAPES[p.v].name;
+    const n = items.filter((it) => picks(it, p)).length;
+    return n ? `${n} of ${N} garments: ${label}` : `${label}: none in the bin yet`;
+  });
+
   // ---------------------------------------------------------------- tooltip
   let tip = $state<{ x: number; y: number; it: Item } | null>(null);
   const showTip = (e: PointerEvent, it: Item) => { if (it.landed && !dragging) tip = { x: e.clientX, y: e.clientY, it }; };
@@ -296,24 +318,28 @@ current position and then sent to its slot on the next frame, so the move still 
   });
 </script>
 
+<!-- the text never changes: its numbers sit behind the same lock as the title until every garment is in the bin, and
+     what to do is said by the title's lock, the arrow on the pile and the status line, so nothing here goes out of date -->
 <p class="headline">
-  {#if done}
-    In Norway's "textile waste, not for reuse" stream, <strong>{Math.round(facts.waste_wearable_share * 100)} in 100</strong>
-    graded garments were still wearable (minor signs of use, or looking new: grades 4–5 of 5), including
-    <strong>{Math.round(facts.waste_looks_new_share * 100)} in 100</strong> that looked new.
-  {:else}
-    What goes into Norway's "textile waste, not for reuse" stream? Pour the pile in and see.
-  {/if}
+  In Norway's "textile waste, not for reuse" stream, <Locked locked={!done} note={LOCK_NOTE}><strong>{Math.round(facts.waste_wearable_share * 100)} in 100</strong></Locked>
+  graded garments were still wearable (minor signs of use, or looking new: grades 4–5 of 5), including
+  <Locked locked={!done} note={LOCK_NOTE}><strong>{Math.round(facts.waste_looks_new_share * 100)} in 100</strong></Locked> that looked new.
 </p>
 <p class="sub">
   {N} garments standing in for the {fmtInt(facts.waste_garments_graded)} that researchers hand-graded from Norway's
-  "textile waste, not for reuse" bins. <strong>Bin every one to unblur the title:</strong> drag the pile into the bin a
-  handful at a time, or tap it ({Math.ceil(N / HANDFUL)} handfuls).
+  "textile waste, not for reuse" bins.
 </p>
 
-<ul class="legend shapes" aria-label="Garment shapes">
+<ul class="legend shapes" aria-label="Garment shapes: hover or tap one to find those garments">
   {#each ORDER as g (g)}
-    <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={SHAPES[g].d} class="shape-key" />{#if SHAPES[g].detail}<path d={SHAPES[g].detail} class="detail" />{/if}</svg>{SHAPES[g].name}</li>
+    {@const p = garmentPick(g)}
+    <li>
+      <button type="button" class="pick" class:sel={same(hl, p)} class:off={hl?.kind === "garment" && !same(hl, p)} aria-pressed={same(pinned, p)}
+        onpointerenter={() => (hover = p)} onpointerleave={() => (hover = null)}
+        onfocus={(e) => focusPick(e, p)} onblur={() => (hover = null)} onclick={() => pin(p)}>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={SHAPES[g].d} class="shape-key" />{#if SHAPES[g].detail}<path d={SHAPES[g].detail} class="detail" />{/if}</svg>{SHAPES[g].name}
+      </button>
+    </li>
   {/each}
 </ul>
 
@@ -376,7 +402,7 @@ current position and then sent to its slot on the next frame, so the move still 
         role="img" aria-label="{SHAPES[it.garment].name}: {byGrade.get(it.grade)?.label}"
         onpointerenter={(e) => showTip(e, it)} onpointermove={(e) => showTip(e, it)} onpointerleave={() => (tip = null)}>
         <g class="y" style:transform="translateY({p.y}px) rotate({p.r}deg)" style:transition="transform {it.armed ? it.dur : 0}ms {it.easeY} {it.delay}ms">
-        <g transform="scale({iconScale}) translate(-12,-12)">
+        <g transform="scale({iconScale}) translate(-12,-12)" class="art" class:dim={!lit(it)}>
           <path d={SHAPES[it.garment].d} class="shape" class:g3={it.grade === 3} style:--fill="var(--grade-{it.grade})" />
           {#if SHAPES[it.garment].detail}<path d={SHAPES[it.garment].detail} class="detail" />{/if}
           {@render wear(it.grade, it.garment, it.jx, it.jr)}
@@ -408,6 +434,7 @@ current position and then sent to its slot on the next frame, so the move still 
       {@const p = pos(it)}
       <g class="item loose" style:transform="translateX({p.x}px)" style:transition="transform {it.dur}ms {it.ease} {it.delay}ms">
         <g class="y" style:transform="translateY({p.y}px) rotate({p.r}deg)" style:transition="transform {it.dur}ms {it.easeY} {it.delay}ms">
+          <!-- the pile never fades with the legend highlight: it hasn't been sorted yet, so it stays solid -->
           <g transform="scale({iconScale}) translate(-12,-12)">
             <path d={SHAPES[it.garment].d} class="shape" />
             {#if SHAPES[it.garment].detail}<path d={SHAPES[it.garment].detail} class="detail" />{/if}
@@ -431,7 +458,15 @@ current position and then sent to its slot on the next frame, so the move still 
 
     <!-- condition legend: a list while pouring, then one label per band -->
     {#each [1, 2, 3, 4, 5] as g (g)}
-      <g class="key" class:on={revealed.has(g)} style:transform="translate({L.legendX}px,{legendY.get(g)}px)">
+      {@const p = gradePick(g)}
+      <g class="key" class:on={revealed.has(g)} class:sel={same(hl, p)} class:off={hl?.kind === "grade" && !same(hl, p)}
+        style:transform="translate({L.legendX}px,{legendY.get(g)}px)"
+        role="button" tabindex="0" aria-pressed={same(pinned, p)} aria-label="{byGrade.get(g)?.label}: find these garments in the bin"
+        onpointerenter={() => (hover = p)} onpointerleave={() => (hover = null)}
+        onfocus={(e) => focusPick(e, p)} onblur={() => (hover = null)} onclick={() => pin(p)}
+        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(p); } }}>
+        <!-- a hit area the width of the label, so the key doesn't flicker between the icon and the text -->
+        <rect class="key-hit" x="-4" y="-11" width={wide ? L.legendW - 4 : Math.min(280, W - L.legendX)} height="22" rx="6" />
         <g transform="translate(11,0) scale({22 / 24}) translate(-12,-12)">
           <path d={SHAPES.tee.d} class="shape" class:g3={g === 3} style:--fill="var(--grade-{g})" />{@render wear(g, "tee", 0, 0)}
         </g>
@@ -463,13 +498,16 @@ current position and then sent to its slot on the next frame, so the move still 
 <div class="controls">
   {#if done}
     <button onclick={reset}>Empty the bin and try again</button>
+  {:else if inPile.length && !dragging}
+    <button class="skip" onclick={pourRest}>Skip: tip it all in</button>
   {/if}
-  <span class="status" aria-live="polite">{done ? "Sorted: looks new at the bottom, beyond repair at the top." : `${binned} of ${N} garments in the bin`}</span>
+  <span class="status" aria-live="polite">{hl ? hlText : done ? "Sorted: looks new at the bottom, beyond repair at the top. Hover or tap a key to pick those garments out."
+    : binned === 0 ? `Drag the pile into the bin a handful at a time, or tap it (${Math.ceil(N / HANDFUL)} handfuls)` : `${binned} of ${N} garments in the bin`}</span>
 </div>
 
 <p class="note">
   Each garment stands for about {Math.round(facts.waste_garments_graded / N)} graded garments. Wear marks show condition:
-  pilling, a stain, a rip, holes. Condition 4–5 of 5 (minor signs of use, or looks new) counts as wearable{#if done}{" "}({fmtShare(facts.waste_wearable_share)}){/if}.
+  pilling, a stain, a rip, holes. Condition 4–5 of 5 (minor signs of use, or looks new) counts as wearable.
   Percentages come from all {fmtInt(facts.waste_garments_graded)} graded garments; the icons round them to whole garments.
   About 1 in {Math.round(1 / facts.waste_price_tag_share)} still had its price tag on, hence {N} garments and one tag.
 </p>
@@ -499,8 +537,18 @@ current position and then sent to its slot on the next frame, so the move still 
 
 <style>
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0 0 8px; padding: 0; font-size: var(--t-label); color: var(--muted); }
-  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend li { display: flex; }
   .shape-key { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linejoin: round; }
+  /* garment-type keys: buttons that look like legend entries */
+  .pick {
+    display: flex; align-items: center; gap: 6px; margin: -2px -6px; padding: 2px 6px; border: 0; border-radius: 6px;
+    font: inherit; color: inherit; background: none; cursor: pointer; transition: opacity 200ms, background 200ms;
+  }
+  .pick:hover, .pick.sel { color: var(--ink); background: var(--wash); }
+  .pick.sel .shape-key { stroke: var(--ink); }
+  .pick.off { opacity: 0.45; }
+  .pick[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--muted); }
+  .pick:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
 
   .stage { width: 100%; }
   svg { display: block; overflow: visible; user-select: none; -webkit-user-select: none; }
@@ -532,6 +580,9 @@ current position and then sent to its slot on the next frame, so the move still 
   .stain { fill: var(--ink); opacity: 0.3; }
   .rip { fill: none; stroke: var(--card); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .loose { pointer-events: none; }
+  /* legend highlight: everything that doesn't match fades back */
+  .art { transition: opacity 200ms; }
+  .art.dim { opacity: 0.12; }
   .tag path { fill: var(--card); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
   .tag path:first-child { fill: none; }
   .tag circle { fill: var(--ink); }
@@ -549,8 +600,13 @@ current position and then sent to its slot on the next frame, so the move still 
   .drop-zone.target text { fill: var(--ink); }
   @keyframes bob { 50% { transform: translateY(3px); } }
 
-  .key { opacity: 0.35; transition: opacity 300ms, transform 900ms cubic-bezier(.65,0,.35,1); }
+  .key { opacity: 0.35; transition: opacity 300ms, transform 900ms cubic-bezier(.65,0,.35,1); cursor: pointer; outline: none; }
   .key.on { opacity: 1; }
+  .key.off { opacity: 0.3; }
+  .key-hit { fill: transparent; transition: fill 200ms; }
+  .key:hover .key-hit, .key.sel .key-hit { fill: var(--wash); }
+  .key[aria-pressed="true"] .key-hit { stroke: var(--muted); stroke-width: 1; }
+  .key:focus-visible .key-hit { stroke: var(--series-1); stroke-width: 2; }
   .key .shape { fill: var(--fill); stroke: var(--card); stroke-width: 2; vector-effect: non-scaling-stroke; }
   .key text { fill: var(--ink); }
   .n { font-weight: 600; }
@@ -567,6 +623,7 @@ current position and then sent to its slot on the next frame, so the move still 
     border-radius: 8px; padding: 6px 12px; cursor: pointer;
   }
   .controls button:hover { border-color: var(--muted); }
+  .controls .skip { font-size: var(--t-label); color: var(--muted); border-style: dashed; }
   .controls button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
   .status { font-size: var(--t-label); color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -576,7 +633,7 @@ current position and then sent to its slot on the next frame, so the move still 
   .tt-dim { opacity: 0.75; }
 
   @media (prefers-reduced-motion: reduce) {
-    .item, .item .y, .key, .lid { transition: none !important; }
+    .item, .item .y, .key, .lid, .art, .pick { transition: none !important; }
     .hint, .guide { animation: none; }
   }
 </style>
