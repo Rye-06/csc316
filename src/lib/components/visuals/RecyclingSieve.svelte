@@ -545,7 +545,8 @@ is the data. -->
   .start { fill: var(--muted); font-weight: 600; }
   .tray-q { fill: var(--muted); font-weight: 600; transition: fill 400ms; }
   .tray-q.on { fill: color-mix(in srgb, var(--recyclable) 75%, var(--ink)); }
-  .hint { fill: var(--worse); font-weight: 600; pointer-events: none; animation: nudge 1.2s ease-in-out infinite; }
+  /* red deepened toward the ink, so the small text reads in both light and dark mode */
+  .hint { fill: color-mix(in srgb, var(--worse) 75%, var(--ink)); font-weight: 600; pointer-events: none; animation: nudge 1.2s ease-in-out infinite; }
   @keyframes nudge { 50% { transform: translateX(5px); } }
 
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }

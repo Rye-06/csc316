@@ -128,7 +128,7 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
   }
   .on .stamp { animation: stamp 380ms 1.5s cubic-bezier(.5,0,.6,1.4) forwards; }
   @keyframes stamp { to { opacity: 1; scale: 1; } }
-  .when { display: block; margin-top: 6px; color: var(--worse); }
+  .when { display: block; margin-top: 6px; color: color-mix(in srgb, var(--worse) 75%, var(--ink)); } /* small text: deepened red reads in both modes */
 
   /* beat 2: bin + share */
   .beat2 { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }

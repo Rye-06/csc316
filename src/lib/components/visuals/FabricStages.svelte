@@ -1,7 +1,7 @@
 <!-- Storyboard frame 2, "Making the fabric" (sketch 11). Data: Carbonfact, factory steps of a knitted T-shirt
 (tshirt_stages.csv, per kg of T-shirt, material losses applied), scaled to one T-shirt by the median weight of the Norway
 T-shirts (facts.tshirt_weight_kg, 140 g) so the cotton bar matches the receipt in frame 8.
-One stacked bar per fibre: spinning, knitting, dyeing (shades of one hue, light to dark in process order) and sewing (ink),
+One stacked bar per fibre: spinning, knitting, dyeing (shades of one hue, faint to strong in process order) and sewing (ink),
 so position on a common scale carries the totals and the one contrasting colour carries the message: sewing is a sliver.
 When the frame scrolls into view the bars build up one factory step at a time; then a bracket labels "making the fabric"
 and a leader line points at the sewing slice. Hovering a step (in the bars or the key) focuses it in every bar. -->
@@ -107,7 +107,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 </div>
 
 <p class="note-text">
-  Sewing is the thin dark line on top of each bar. Carbonfact world averages, factory steps only (no fibre production, shipping or washing).
+  Sewing is the thin line on top of each bar. Carbonfact world averages, factory steps only (no fibre production, shipping or washing).
   <strong>Provisional:</strong> Carbonfact has since withdrawn its spinning, knitting and sewing values for correction, so the exact split may change.
 </p>
 
@@ -137,7 +137,8 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
   .key li.dim { opacity: 0.35; }
   .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
-  /* one hue, light to dark in process order; sewing is the only dark ink colour */
+  /* one hue, faint to strong in process order; sewing is the one ink-coloured step (dark in light mode, light in dark
+     mode, so the note under the chart doesn't name its colour) */
   .s1 { fill: color-mix(in srgb, var(--series-2) 38%, var(--card)); background: color-mix(in srgb, var(--series-2) 38%, var(--card)); }
   .s2 { fill: color-mix(in srgb, var(--series-2) 68%, var(--card)); background: color-mix(in srgb, var(--series-2) 68%, var(--card)); }
   .s3 { fill: var(--series-2); background: var(--series-2); }
