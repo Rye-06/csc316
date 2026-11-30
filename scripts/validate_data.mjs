@@ -25,6 +25,7 @@ const schema = {
   "tshirt_stages.csv": ["material", "stage", "co2_kg", "water_m3"],
   "donations.csv": ["destination", "count", "per100", "of100"],
   "recycling_funnel.csv": ["step", "count", "per100", "left_of100"],
+  "recycling_icons.csv": ["fails_at", "garment", "count"],
   "cleaning_log.csv": ["dataset", "step", "rows_before", "rows_after", "note"],
 };
 const T = {};
@@ -67,6 +68,13 @@ for (let i = 1; i < fn.length; i++) {
   check(Math.abs(fn[i].left_of100 - fn[i].per100) < 1, `funnel: step ${i} whole count drifts from share`);
 }
 check(near(fn.at(-1).count / fn[0].count, facts.recyclable_share, 0.001), "facts.recyclable_share vs funnel");
+// the sieve's 100 garment icons: each check holds back as many as the funnel drops there, and 5 = passes all four
+const ri = T["recycling_icons.csv"];
+check(sum(ri, "count") === 100, `recycling_icons: ${sum(ri, "count")} garments, not 100`);
+for (let k = 1; k <= 5; k++) {
+  const want = k < 5 ? fn[k - 1].left_of100 - fn[k].left_of100 : fn.at(-1).left_of100;
+  check(sum(ri.filter((r) => r.fails_at === k), "count") === want, `recycling_icons: check ${k} holds ${want} in the funnel`);
+}
 
 // frame 7: waste bin
 const wc = T["waste_condition.csv"];

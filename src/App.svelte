@@ -25,6 +25,8 @@
   ];
   let binFull = $state(false); // frame 7's title gives the answer away, so it stays blurred until the bin is full
   let binPlaced = $state(0);
+  let sieveDone = $state(false); // frame 6's title gives its answer away too: blurred until all four sieves are shaken
+  let sieveSifted = $state(0);
 </script>
 
 <header class="topnav">
@@ -101,9 +103,10 @@
         <DonationTree data={data.donations} items={f.sweden_items} />
       </VisCard>
 
-      <VisCard frame={6} id="f6" question="Can recycling fix it?" title="Most clothes are too complex to become new clothes"
+      <VisCard frame={6} id="f6" question="Can recycling fix it?" title="Most clothes are too complex to become new clothes" blurTitle={!sieveDone}
+        lock={{ text: "Shake all four sieves to reveal", done: sieveSifted, total: 4 }}
         source="Norway post-consumer garments (Zenodo 20440761), {fmtInt(f.recycling_funnel_garments)} of {fmtInt(f.norway_garments)} garments (those with fibre and layer counts); US figures: EPA">
-        <RecyclingSieve data={data.funnel} facts={f} />
+        <RecyclingSieve data={data.funnel} icons={data.funnelIcons} facts={f} bind:done={sieveDone} bind:sifted={sieveSifted} />
       </VisCard>
 
       <VisCard frame={7} id="f7" question="What ends up in Norway's textile waste?" title="Thrown out, still wearable" blurTitle={!binFull}

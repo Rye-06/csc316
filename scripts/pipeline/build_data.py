@@ -348,6 +348,20 @@ output("recycling_funnel.csv", pd.DataFrame({
 facts["recyclable_share"] = round(float(steps[-1][1].mean()), 3)
 facts["recycling_funnel_garments"] = int(len(known))  # funnel denominator (fibre + layer count known)
 
+# Frame 6 icons: the same 100 garments by the check that stops them (1-4; 5 = passes all four) and garment type, so the
+# sieves show which kinds of clothes each check catches. Each check keeps its whole-garment count from removed_100 and
+# splits it by garment type with the largest remainder, like frame 7's bin.
+fails_at = pd.Series(5, index=known.index)
+for k in range(len(steps) - 1, 0, -1):
+    fails_at[steps[k - 1][1] & ~steps[k][1]] = k
+kind6 = known[KIND].map(GARMENT).fillna("other")
+sieve_icons = []
+for k, n in enumerate(removed_100.values, start=1):
+    for g, c in largest_remainder(kind6[fails_at == k].value_counts(), int(n)).items():
+        if c:
+            sieve_icons.append({"fails_at": k, "garment": g, "count": int(c)})
+output("recycling_icons.csv", pd.DataFrame(sieve_icons))
+
 # ================================================================ Sweden
 print("Sweden")
 # "Where donations go" uses the sorting plant only: stations 1-2 are Wargön Innovation, which sorts donated textiles.
@@ -455,6 +469,9 @@ f = o["recycling_funnel.csv"]
 check(f["count"].is_monotonic_decreasing and f.left_of100.is_monotonic_decreasing, "funnel: a sieve can't add garments")
 check(f.left_of100.iloc[0] == 100, "funnel: must start at 100")
 check(abs(f.left_of100.iloc[-1] - f.per100.iloc[-1]) < 1, "funnel: whole-garment count drifted from the share")
+ri = o["recycling_icons.csv"]
+per_check = [int(x) for x in -f.left_of100.diff().iloc[1:]] + [int(f.left_of100.iloc[-1])]
+check(ri.groupby("fails_at")["count"].sum().tolist() == per_check, "recycling icons don't match the funnel's garments per check")
 check(o["waste_icons.csv"]["count"].sum() == n_icons, "waste icons don't add up to the bin size")
 wc = o["waste_condition.csv"]
 check(abs(wc[wc.wearable]["count"].sum() / wc["count"].sum() - facts["waste_wearable_share"]) < 0.001, "wearable share mismatch")

@@ -25,6 +25,8 @@ export interface TshirtStageRow { material: string; stage: string; co2_kg: numbe
 export interface DonationRow { destination: string; count: number; per100: number; of100: number }
 /** Norway garments, filtered in order by what fibre-to-fibre recycling needs. left_of100 = garments still in, out of 100. */
 export interface FunnelRow { step: string; count: number; per100: number; left_of100: number }
+/** The same 100 garments by the check that stops them (1-4; 5 = passes all four) and garment type (sums to 100). */
+export interface FunnelIconRow { fails_at: number; garment: Garment; count: number }
 
 /** One cleaning step of the pipeline: rows before and after, per dataset. */
 export interface CleaningRow { dataset: string; step: string; rows_before: number; rows_after: number; note: string | null }
@@ -51,6 +53,7 @@ export interface Dataset {
   tshirtStages: TshirtStageRow[];
   donations: DonationRow[];
   funnel: FunnelRow[];
+  funnelIcons: FunnelIconRow[];
   cleaningLog: CleaningRow[];
   facts: Facts;
 }
