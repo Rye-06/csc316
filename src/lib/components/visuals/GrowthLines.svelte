@@ -100,7 +100,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   <strong>{fmtInt(prod.last.value)} billion</strong> a year, and each was worn <strong>{fmtInt(100 - wears.last.index)}% fewer times</strong>.
 </p>
 <p class="sub">
-  US textile waste grew {fmtInt(waste.index - 100)}% from {waste0.year} to {waste.year}, the latest EPA year. Each line starts at 100 in {firstYear}; dots are the
+  US textile waste grew {fmtInt(waste.index - 100)}% from {waste0.year} to {waste.year}, the latest EPA year. Each line starts at 0% in {firstYear}; dots are the
   published figures, joined by straight lines.
 </p>
 
@@ -115,7 +115,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
 
 <div class="layout">
   <div class="main" bind:clientWidth={mainWidth}>
-    <ChartFrame height={mainWidth < 520 ? 320 : undefined} label="Line chart of growth since {firstYear}: clothes sold worldwide rise to {fmtInt(prod.last.index)}, US textile waste to {fmtInt(waste.index)}, wears per garment fall to {fmtInt(wears.last.index)}." aspect={0.62} margin={{ top: 28, right: mainWidth < 520 ? 138 : 172, bottom: 32, left: 44 }}>
+    <ChartFrame height={mainWidth < 520 ? 320 : undefined} label="Line chart of growth since {firstYear}: clothes sold worldwide {fmtPct(prod.last.index - 100)}, US textile waste {fmtPct(waste.index - 100)}, wears per garment {fmtPct(wears.last.index - 100)}." aspect={0.62} margin={{ top: 28, right: mainWidth < 520 ? 138 : 172, bottom: 32, left: 52 }}>
       {#snippet children({ width, height })}
         {@const x = scaleLinear().domain(extent(years) as [number, number]).range([0, width])}
         {@const y = scaleLinear().domain([0, (max(data, (d) => d.index) ?? 100) * 1.05]).nice().range([height, 0])}
@@ -123,11 +123,11 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
         {@const ends = dodge(series.map((s) => y(lastOf(s.key).index)))}
         {@const xTicks = width > 200 ? x.ticks(width > 420 ? 6 : 3).filter((t) => Number.isInteger(t)) : [2000, 2015].filter((t) => years.includes(t))}
 
-        <text class="axis-label" x={-44} y={-14}>Growth (start = 100)</text>
+        <text class="axis-label" x={-52} y={-14}>Growth %</text>
         {#each y.ticks(5) as t (t)}
           <g class="tick" transform="translate(0,{y(t)})">
             <line x1="0" x2={width} />
-            <text x="-8" dy="0.32em" text-anchor="end">{t}</text>
+            <text x="-8" dy="0.32em" text-anchor="end">{fmtPct(t - 100)}</text>
           </g>
         {/each}
         {#each xTicks as t (t)}
@@ -136,7 +136,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
         <line class="axis" x1="0" x2={width} y1={height} y2={height} />
 
         <line class="baseline" x1="0" x2={width} y1={y(100)} y2={y(100)} />
-        <text class="base-label" style:display={mainWidth < 520 ? "none" : null} x={width - 4} y={y(100) - 6} text-anchor="end">Start = 100</text>
+        <text class="base-label" style:display={mainWidth < 520 ? "none" : null} x={width - 4} y={y(100) - 6} text-anchor="end">0% = {firstYear} level</text>
 
         {#if hoverYear !== null}
           <line class="crosshair" x1={x(hoverYear)} x2={x(hoverYear)} y1="0" y2={height} />

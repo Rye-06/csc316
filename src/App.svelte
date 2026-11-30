@@ -13,7 +13,8 @@
   import RecyclingSieve from "./lib/components/visuals/RecyclingSieve.svelte";
   import WasteBin from "./lib/components/visuals/WasteBin.svelte";
   import WearItLonger from "./lib/components/visuals/WearItLonger.svelte";
-  import { fmtInt, fmtShare, fmtTwo } from "./lib/utils/format";
+  import SoWhat from "./lib/components/visuals/SoWhat.svelte";
+  import { fmtInt, fmtShare } from "./lib/utils/format";
 
   const dataset = loadDataset();
 
@@ -119,21 +120,10 @@
         <p class="num">Aha · Frame 8</p>
         <h2><span>You paid for it before you wore it</span></h2>
       </header>
-      <div class="sowhat">
-        <div class="receipt" aria-label="Receipt for one cotton T-shirt">
-          <p class="r-title">Receipt: 1 cotton T-shirt</p>
-          <dl>
-            <div><dt>Water footprint, mostly growing cotton</dt><dd>{fmtInt(f.tshirt_water_litres)} L</dd></div>
-            <div><dt>Factory carbon</dt><dd>{fmtTwo(f.tshirt_factory_co2_kg)} kg CO₂e</dd></div>
-          </dl>
-          <p class="paid">PAID<span>before the first wear</span></p>
-        </div>
-        <div class="sowhat-text">
-          <p><strong>Making it costs the same however long you wear it.</strong> The water, mostly used to grow the cotton, and the factory carbon are spent before the first wear. Washing and drying add more, and aren't counted here. The carbon is factory steps only, and provisional (see frame 2).</p>
-          <p><strong>Most of that textile waste still works.</strong> {fmtShare(f.waste_wearable_share)} of the graded garments in Norway's “textile waste, not for reuse” stream were wearable: minor signs of use, or looking new.</p>
-          <p class="so">So the best move is the simplest: wear what you own for longer.</p>
-        </div>
-      </div>
+      <VisCard frame={8} id="f8" question="So what?" title="The footprint is paid before you wear it, and most of what we throw out still works"
+        source="Carbonfact LCA (v1.1.0); water: Mekonnen & Hoekstra (2011); T-shirt weight and wearable share: Norway garments">
+        <SoWhat facts={f} />
+      </VisCard>
     </section>
 
     <!-- Next steps -->
@@ -240,23 +230,6 @@
   .chapter-head h2 span { background: linear-gradient(color-mix(in srgb, var(--acc) 22%, transparent), color-mix(in srgb, var(--acc) 22%, transparent)) 0 85% / 100% 0.3em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
   #aha { scroll-margin-top: 56px; }
-  .sowhat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 28px; }
-  @media (min-width: 720px) { .sowhat { grid-template-columns: minmax(220px, 2fr) minmax(0, 3fr); } }
-  .receipt {
-    background: var(--card); border: 1px solid var(--rule); padding: 20px 22px 28px; font-variant-numeric: tabular-nums;
-    max-width: 300px; justify-self: center; width: 100%; transform: rotate(-1.5deg);
-    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
-  }
-  .r-title { margin: 0 0 12px; text-align: center; font-weight: 600; border-bottom: 1px dashed var(--rule); padding-bottom: 10px; }
-  .receipt dl { margin: 0; }
-  .receipt dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
-  .receipt dt { color: var(--muted); }
-  .receipt dd { margin: 0; font-weight: 600; color: var(--acc-1); white-space: nowrap; }
-  .paid { margin: 16px 0 0; text-align: center; color: var(--worse); font-weight: 600; font-size: var(--t-title); letter-spacing: 0.15em; border-top: 1px dashed var(--rule); padding-top: 12px; }
-  .paid span { display: block; font-size: var(--t-body); letter-spacing: 0; font-weight: 400; }
-  .sowhat-text p { margin: 0 0 12px; }
-  .sowhat-text strong { color: var(--acc-4); }
-  .sowhat-text .so { font-size: var(--t-title); font-weight: 600; color: var(--ink); border-left: 3px solid var(--worse); padding-left: 12px; }
 
   .checklist { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; }
   .checklist h3 { margin: 0 0 12px; font-size: var(--t-title); font-weight: 600; color: var(--acc-3); }
