@@ -33,7 +33,7 @@
 </script>
 
 <header class="topnav">
-  <a class="brand" href="#top">Fast fashion's hidden cost</a>
+  <a class="brand" href="#top">Fast Fashion's Hidden Cost</a>
   <ArcNav {stages} />
 </header>
 

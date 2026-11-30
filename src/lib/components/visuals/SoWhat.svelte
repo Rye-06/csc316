@@ -120,15 +120,18 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
   .receipt dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
   .receipt dt { color: var(--muted); }
   .receipt dd { margin: 0; font-weight: 600; color: var(--acc-1); white-space: nowrap; }
-  .paid { margin: 14px 0 0; text-align: center; border-top: 1px dashed var(--rule); padding-top: 12px; }
+  /* The stamp is tilted 8°, which layout ignores: a tilted box reaches about sin(8°) x half its width (~0.3em here)
+     above and below its upright box. The em margins reserve that room, so it scales with the font on any screen and
+     "PAID" never sits on "before the first wear". Stacked as a column so the two lines can't share a line box. */
+  .paid { margin: 14px 0 0; text-align: center; border-top: 1px dashed var(--rule); padding-top: 12px; display: flex; flex-direction: column; align-items: center; }
   .stamp {
     display: inline-block; color: var(--worse); font-weight: 600; font-size: var(--t-title); letter-spacing: 0.2em;
     border: 3px solid var(--worse); border-radius: 6px; padding: 2px 10px 2px 14px; transform: rotate(-8deg);
-    opacity: 0; scale: 1.8;
+    margin: 0.45em 0; opacity: 0; scale: 1.8;
   }
   .on .stamp { animation: stamp 380ms 1.5s cubic-bezier(.5,0,.6,1.4) forwards; }
   @keyframes stamp { to { opacity: 1; scale: 1; } }
-  .when { display: block; margin-top: 6px; color: color-mix(in srgb, var(--worse) 75%, var(--ink)); } /* small text: deepened red reads in both modes */
+  .when { display: block; margin-top: 4px; color: color-mix(in srgb, var(--worse) 75%, var(--ink)); } /* small text: deepened red reads in both modes */
 
   /* beat 2: bin + share */
   .beat2 { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }

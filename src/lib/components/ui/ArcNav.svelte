@@ -77,9 +77,10 @@ reaches the middle of the screen, so the shape doubles as a map of where the sto
 
 <style>
   .arc { display: flex; align-items: center; gap: 12px; margin-left: auto; min-width: 0; }
-  svg { width: 118px; height: 18px; flex: none; overflow: visible; }
-  .track { fill: none; stroke: var(--rule); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-  .done { fill: none; stroke: var(--worse); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  /* the arc keeps its 236:36 viewBox ratio; sized up so the progress reads at a glance */
+  svg { width: 210px; height: 32px; flex: none; overflow: visible; }
+  .track { fill: none; stroke: var(--rule); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .done { fill: none; stroke: var(--worse); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
   .mark { fill: var(--card); stroke: var(--axis); stroke-width: 1.5; }
   .mark.on { stroke: var(--worse); }
   .dot { fill: var(--worse); stroke: var(--card); stroke-width: 2; }
@@ -89,6 +90,6 @@ reaches the middle of the screen, so the shape doubles as a map of where the sto
   a.on { background: var(--ink); color: var(--card); font-weight: 600; }
   a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
   .short { display: none; }
-  @media (max-width: 860px) { .arc { width: 100%; margin-left: 0; justify-content: space-between; } ol { order: -1; } .long { display: none; } .short { display: inline; } a { padding: 4px 10px; } svg { width: 80px; } }
-  @media (max-width: 400px) { svg { display: none; } }
+  @media (max-width: 860px) { .arc { width: 100%; margin-left: 0; justify-content: space-between; } ol { order: -1; } .long { display: none; } .short { display: inline; } a { padding: 4px 10px; } svg { width: 140px; height: 21px; } }
+  @media (max-width: 400px) { svg { width: 100px; height: 15px; } }
 </style>
