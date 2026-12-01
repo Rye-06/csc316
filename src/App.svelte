@@ -78,7 +78,7 @@
         <FabricStages data={data.tshirtStages} facts={f} />
       </VisCard>
 
-      <VisCard frame={3} id="f3" question="Does the fibre mix matter?" title="65/35 poly-cotton is more harmful versus 100% polyester, when compared against 100% cotton"
+      <VisCard frame={3} id="f3" question="Does the fibre mix matter?" title="65/35 poly-cotton is the most harmful"
         source="Carbonfact LCA (v1.1.0); fibre labels from the Norway garments">
         <BlendDiverge data={data.blends} steps={data.blendSteps} />
       </VisCard>
