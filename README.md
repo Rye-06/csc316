@@ -1,5 +1,7 @@
 # csc316: The True Cost of Fast Fashion
 
+**Live site:** https://rye-06.github.io/csc316/
+
 CSC316 group project (Shaurya Sareen, Aaryan Patel, Kai Tano Bague). A D3 + Svelte 5 (Vite, TypeScript) data story for
 young consumers (18 to 30), following the Milestone 6 storyboard: one T-shirt's hidden cost → how it is made → buying
 more and wearing less → where clothes end up → what you can do.
@@ -30,12 +32,35 @@ Every number on the page comes from the cleaned data; see `public/data/README.md
 
 ## Run
 
+Website (needs Node.js 22+):
+
 ```
 npm install
-npm run dev       # dev server
-npm run build     # static site in dist/ (relative base, works on any static host)
-npm run check     # svelte-check / TypeScript
+npm run dev        # dev server at http://localhost:5173
+npm run build      # static site in dist/ (relative base, works on any static host)
+npm run check      # svelte-check / TypeScript
+npm run validate   # checks the data against every number the story prints
 ```
+
+Add `?motion` to the URL to force the animations on when the OS has "reduce motion" turned on.
+
+Rebuild the data (optional: the cleaned files in `public/data/` are committed; needs Python 3):
+
+```
+pip install pandas truststore
+python -I scripts/pipeline/fetch_all.py
+python -I scripts/pipeline/build_data.py data/raw public/data
+```
+
+## Libraries
+
+- **Website:** [D3.js](https://d3js.org) 7 (scales, shapes, data loading), [Svelte](https://svelte.dev) 5,
+  [Vite](https://vite.dev) 8, TypeScript 6
+- **Data pipeline:** [pandas](https://pandas.pydata.org); truststore (optional, lets Python's downloads use the Windows
+  certificate store)
+- **Data sources:** Carbonfact LCA database v1.1.0; Norway post-consumer garments (Zenodo 20440761); Swedish second-hand
+  sorting labels (Zenodo 12518734); Eurostat env_wasgen; published figures from the Ellen MacArthur Foundation (2017),
+  US EPA, Mekonnen & Hoekstra (2011) and a 2015 Barnardo's UK survey
 
 ## CI/CD
 
