@@ -178,7 +178,7 @@
         </tbody>
       </table>
     </details>
-    <p>Pipeline: <code>scripts/pipeline/</code> (fetch, clean, check); <code>npm run validate</code> re-checks the cleaned data and the headline numbers. CSC316 project by Shaurya Sareen, Aaryan Patel and Kai Tano Bague.</p>
+    <p>CSC316 project by Shaurya Sareen, Aaryan Patel and Kai Tano Bague.</p>
   </footer>
 {:catch err}
   <p class="loading error">Could not load data: {err.message}</p>
@@ -256,5 +256,4 @@
   .footer ul { padding-left: 18px; }
   .footer li { margin-bottom: 6px; }
   .footer td, .footer th { text-align: left !important; }
-  code { font-size: 1em; font-weight: 600; }
 </style>
