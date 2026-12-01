@@ -59,7 +59,6 @@ of UK women, 2015). Production only: washing is not included.
 <p class="sub">
   Before its first wear, a {fmtInt(facts.tshirt_weight_kg * 1000)} g cotton T-shirt already carries <strong class="c-co2">{fmtTwo(facts.tshirt_factory_co2_kg)} kg of factory CO₂e</strong>
   and a <strong class="c-water">{fmtInt(water)} L water footprint</strong>, mostly from growing the cotton.
-  These production-only figures leave out washing and the carbon from growing that cotton.
 </p>
 
 <div class="wear-tone" style:--wear={green(wears)}>
