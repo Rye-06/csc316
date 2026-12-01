@@ -26,7 +26,7 @@ sticky bar draws that arc and moves a dot along it as you scroll.
 Animations play when a frame scrolls into view and respect the OS "reduce motion" setting; add `?motion` to the URL to
 force them on (e.g. on Windows with "Animation effects" off).
 
-Every number on the page comes from the cleaned data; see `public/data/README.md`.
+Every number on the page comes from the cleaned data; see `public/data/README.md` (files, columns, every category).
 
 ## Run
 
@@ -54,7 +54,7 @@ npm run validate                                              # re-check every o
 Needs Python 3 with pandas (`pip install pandas truststore`). `fetch_all.sh` does the same with bash, git and curl.
 Raw data is git-ignored; the cleaned outputs in `public/data/` (including `cleaning_log.csv`) are committed. Carbonfact
 is pinned to release `v.1.1.0` because later versions withdrew the spinning, knitting and assembly values for
-correction; see `public/data/README.md`.
+correction; see `scripts/pipeline/README.md` (every cleaning step, how each file is made, caveats).
 
 ## Layout
 

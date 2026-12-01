@@ -5,7 +5,7 @@ The reader shakes each sieve: drag it side to side, tap it, or focus it and pres
 garments that pass this check fall through the mesh; they drop with gravity, tumble and bounce into the next sieve, and
 the ones left behind hop and settle into the gaps. When only the garments this check stops are left, they show why: a
 colour plus a mark (two tones = blend, inner seam = lining, zip = hard parts, sequins = coated or decorated). The ones
-that pass all four land in the tray and turn green. For readers who want the data fast, "Shake them for me" plays it
+that pass all four land in the tray and turn teal (with no mark). For readers who want the data fast, "Shake them for me" plays it
 and "Skip to the result" jumps to the end. `sifted` (sieves done, 0-4) and `done` drive the card's lock, the blurred
 title and the locked number in the headline.
 Drawing layers: every sieve's mesh and back rim, then all garments, then every sieve's front band and lip, so garments
@@ -46,7 +46,7 @@ is the data. -->
     flying: boolean;                              // falling from one sieve to the next
     moving: boolean;                              // under gravity: falling, hopping or settling
     wait: number;                                 // seconds before it starts to fall, so drops are staggered
-    shown: boolean;                               // shows why it was stopped (or green, in the tray)
+    shown: boolean;                               // shows why it was stopped (or teal, in the tray)
   }
   /** The 100 garments in a shuffled order. The seed is fixed, so every visit starts the same way. */
   function makeBodies(): Body[] {
