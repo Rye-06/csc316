@@ -49,7 +49,7 @@ caveats are in [`scripts/pipeline/README.md`](../../scripts/pipeline/README.md).
 **Trends** (frame 4)
 
 - `series`: `Garments sold` (billion pieces, world, 2000 and 2015, EMF), `US textile waste` (million US short tons,
-  2000–2018, EPA), `Wears per garment` (index, 2000 = 100, EMF: 36% fewer by 2015).
+  2000–2015, EPA), `Wears per garment` (index, 2000 = 100, EMF: 36% fewer by 2015).
 - `sector`: `Households` (Eurostat code EP_HH) and `Textile & clothing factories` (NACE C13–C15: textiles, clothing,
   leather). Households has no 2012 or 2014 value.
 

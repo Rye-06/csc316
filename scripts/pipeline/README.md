@@ -83,8 +83,6 @@ Needs Python 3 with pandas (`pip install pandas truststore`; truststore lets Pyt
   have a median of 158 g (958 shirts), which would raise the water and carbon by 13%. The site keeps 140 g and says so.
 - The cotton T-shirt chain uses Carbonfact's woven-yarn spinning value. Its knit-yarn value would give 1.86 kg instead of
   1.91 kg. Kept until the corrected Carbonfact release is out.
-- Frame 4 used to read a Kaggle file whose "McKinsey" and "EPA" rows could not be traced: no primary source for 130 bn
-  garments in 2019 or for 15 → 7 wears, and EPA's series ends in 2018. It was replaced with the primary sources above.
 - Eurostat flags both 2024 values as imputed. Waste statistics moved from NACE Rev. 1.1 to Rev. 2 in reference year 2008,
   so the 2006–2008 drop may be partly a classification change. Households + factories fell from 3.2 to 1.7 Mt.
 - The recycling funnel counts blank trim and decoration fields as none. Dropping garments with any blank gives 21.0%;

@@ -441,8 +441,7 @@ facts["eu_factories_change"] = round(float(last.loc["Textile & clothing factorie
 
 # ================================================================ published figures (frames 4, 6 and 9)
 print("Published figures")
-# Primary sources, not downloaded. They replace the Kaggle "Fast Fashion Industry 2000-2023" file, whose "McKinsey" and
-# "EPA" rows could not be traced: no source for 130 bn garments in 2019 or 15 -> 7 wears, and EPA's series ends in 2018.
+# Primary sources, not downloaded: typed in from the publications below.
 EMF = "Ellen MacArthur Foundation 2017"  # A New Textiles Economy, p. 18 fig. 1 (sales, approximate) and p. 19 (wears -36%)
 EPA = "EPA, Textiles: Material-Specific Data"  # textiles generated, million US short tons
 PUBLISHED = [  # (series, unit, source, {year: value})
