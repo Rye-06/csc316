@@ -46,12 +46,14 @@ export interface Facts {
   // Split of factory CO2e across the three T-shirt materials: spinning + knitting + dyeing vs sewing.
   fabric_making_share_of_factory_co2: number; sewing_share_of_factory_co2: number;
   // Norway data: all garments, and the share of fibre-labelled ones whose shell fabric mixes two or more fibres.
-  norway_blend_share: number; norway_garments: number;
+  norway_blend_share: number; norway_garments: number; norway_with_fibre_label: number;
   // Norway "textile waste" stream. Wearable = grade 4-5, looks new = grade 5. waste_price_tag_grade is the grade
   // that most price-tagged garments were in.
   waste_wearable_share: number; waste_looks_new_share: number; waste_price_tag_share: number; waste_price_tag_grade: number; waste_garments_graded: number;
   // recyclable_share is out of recycling_funnel_garments. The Sweden figures cover the sorting plant (stations 1-2) only.
   recyclable_share: number; recycling_funnel_garments: number; sweden_export_share: number; sweden_items: number;
+  // Garment count per sorter label at the sorting plant, before grouping into donation destinations.
+  sweden_usage_raw: Record<string, number>;
   // EU textile waste: changes are fractions from the first to the last of eu_years (1.07 = up 107%).
   eu_households_change: number; eu_factories_change: number; eu_households_tonnes_last: number; eu_years: [number, number];
 }

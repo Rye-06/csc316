@@ -26,16 +26,12 @@
   --same: #5f5e59;
   --water: #2a78d6;
   --bar: #c3c2b7;
-  --bar-focus: #52514e;
-  --banner-bg: #fff6d6;
-  --banner-ink: #7a5a00;
-  /* chapter accents: text-safe (>=4.5:1 on --bg) and soft highlight washes */
+  /* chapter accents: text-safe (>=4.5:1 on --bg); --hl-water is the hero's soft water wash */
   --acc-1: #1d5fb8;
   --acc-2: #b4480f;
   --acc-3: #0a7560;
   --acc-4: #c42f2e;
   --hl-water: rgba(42, 120, 214, 0.18);
-  --hl-worse: rgba(227, 73, 72, 0.16);
   /* garment condition 1-5 (beyond repair -> looks new): warm = unwearable, grey = worn, cool = wearable.
      Validated adjacent pairs (CVD ΔE >= 14.8 light, 13.9 dark); the grey midpoint is neutral on purpose. */
   --grade-1: #c8312f;
@@ -85,15 +81,11 @@
     --same: #b5b3aa;
     --water: #3987e5;
     --bar: #4a4a46;
-    --bar-focus: #c3c2b7;
-    --banner-bg: #2e2810;
-    --banner-ink: #e8cf7a;
     --acc-1: #6aa6f0;
     --acc-2: #f0925f;
     --acc-3: #3fc9a5;
     --acc-4: #f28a8a;
     --hl-water: rgba(57, 135, 229, 0.28);
-    --hl-worse: rgba(230, 103, 103, 0.26);
     --grade-1: #e05a59;
     --grade-2: #f0a040;
     --grade-3: #5e5e59;
@@ -123,15 +115,11 @@
   --same: #b5b3aa;
   --water: #3987e5;
   --bar: #4a4a46;
-  --bar-focus: #c3c2b7;
-  --banner-bg: #2e2810;
-  --banner-ink: #e8cf7a;
   --acc-1: #6aa6f0;
   --acc-2: #f0925f;
   --acc-3: #3fc9a5;
   --acc-4: #f28a8a;
   --hl-water: rgba(57, 135, 229, 0.28);
-  --hl-worse: rgba(230, 103, 103, 0.26);
   --grade-1: #e05a59;
   --grade-2: #f0a040;
   --grade-3: #5e5e59;

@@ -72,12 +72,12 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
       {@const fabricTop = y(last.segs[2].y1)}
       {@const sewY = y(last.segs[3].y1)}
 
-      <!-- segment index 3 is sewing: it gets a minimum height so the sliver stays visible -->
       {#each y.ticks(4) as t (t)}
         <g class="tick" transform="translate(0,{y(t)})"><line x1="0" x2={width - noteW} /><text x="-8" dy="0.32em" text-anchor="end">{t}</text></g>
       {/each}
       <text class="axis-label" x="-8" y="-12">kg CO₂e</text>
 
+      <!-- segment index 3 is sewing: it gets a minimum height so the sliver stays visible -->
       {#each bars as b, bi (b.material)}
         {@const bx = x(b.material) ?? 0}
         {#each b.segs as s, si (s.stage.key)}
@@ -137,9 +137,8 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
   .key li.dim { opacity: 0.35; }
   .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
-  /* one hue, faint to strong in process order; sewing is the one ink-coloured step (dark in light mode, light in dark
-     mode, so the note under the chart doesn't name its colour) */
-  /* one distinct hue per factory step (the colour-blind-checked categorical slots); sewing stays ink so it stands out */
+  /* one distinct hue per factory step (the colour-blind-checked categorical slots); sewing stays ink so it stands out.
+     Ink is dark in light mode and light in dark mode, so the note under the chart doesn't name its colour */
   .s1 { fill: var(--series-1); background: var(--series-1); }
   .s2 { fill: var(--series-3); background: var(--series-3); }
   .s3 { fill: var(--series-2); background: var(--series-2); }

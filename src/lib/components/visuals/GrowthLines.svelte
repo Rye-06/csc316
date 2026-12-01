@@ -298,6 +298,6 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   .tt-label { opacity: 0.8; }
 
   @media (prefers-reduced-motion: reduce) {
-    .line, .dot, .end, .leader { transition: none; }
+    :global(html:not(.motion)) :is(.line, .dot, .end, .leader) { transition: none; }
   }
 </style>
