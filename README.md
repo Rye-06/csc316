@@ -61,7 +61,6 @@ python -I scripts/pipeline/build_data.py data/raw public/data
 ## CI/CD
 
 - `.github/workflows/ci.yml`: on every PR and push to `main`, runs `npm ci`, `npm run validate`, `npm run check` and `npm run build`.
-- `.github/workflows/no-ai-attribution.yml`: fails a PR whose title, description or commit messages credit an AI assistant.
 - `.github/workflows/deploy.yml`: on push to `main`, builds and publishes `dist/` to GitHub Pages. One-time setup: repo Settings > Pages > Source = "GitHub Actions".
 
 ## Data pipeline
