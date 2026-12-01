@@ -516,15 +516,13 @@ current position and then sent to its slot on the next frame, so the move still 
   {:else if inPile.length && !dragging && !pouring}
     <button class="skip" onclick={pourRest}>Skip: tip it all in</button>
   {/if}
-  <span class="status" aria-live="polite">{hl ? hlText : done ? "Sorted: looks new at the bottom, beyond repair at the top. Hover or tap a key to pick those garments out."
+  <span class="status" aria-live="polite">{hl ? hlText : done ? ""
     : binned === 0 ? `Drag the pile into the bin a handful at a time, or tap it (${Math.ceil(N / HANDFUL)} handfuls)` : `${binned} of ${N} garments in the bin`}</span>
 </div>
 
 <p class="note">
-  Each garment stands for about {Math.round(facts.waste_garments_graded / N)} graded garments. Wear marks show condition:
-  pilling, a stain, a rip, holes. Condition 4–5 of 5 (minor signs of use, or looks new) counts as wearable.
-  Percentages come from all {fmtInt(facts.waste_garments_graded)} graded garments; the icons round them to whole garments.
-  About 1 in {Math.round(1 / facts.waste_price_tag_share)} still had its price tag on, hence {N} garments and one tag.
+  Each icon stands for about {Math.round(facts.waste_garments_graded / N)} garments. Grades 4–5 of 5 (minor signs of use, or looks new) count as wearable.
+  Percentages use all {fmtInt(facts.waste_garments_graded)} graded garments; icons are rounded.
 </p>
 
 {#if tip}
