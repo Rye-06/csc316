@@ -108,6 +108,3 @@ drafts/                            local only (git-ignored): standalone design d
 ## Commenting
 
 - Each component and script starts with a header comment: what it shows, which data it reads and how to interact with it.
-- Comment the reason for a choice, the units of layout constants, and any string or timing that must match another
-  file or rule. Skip comments that restate the code.
-- Use `/** ... */` for functions and types. Update comments in the same change as the code they describe.
