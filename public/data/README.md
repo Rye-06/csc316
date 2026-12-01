@@ -35,7 +35,7 @@ caveats are in [`scripts/pipeline/README.md`](../../scripts/pipeline/README.md).
 
 ## Fields
 
-Every column across the files above, once each; `step` means three different things, so it has three rows.
+Every column across the files above; `step` means three different things, so it has three rows.
 
 | Attribute | Data Type | Explanation |
 | --- | --- | --- |
