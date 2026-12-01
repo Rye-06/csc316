@@ -9,7 +9,7 @@ caveats are in [`scripts/pipeline/README.md`](../../scripts/pipeline/README.md).
 | Name | Dataset | Frames |
 | --- | --- | --- |
 | Carbonfact | [Open LCA database for footwear and apparel](https://github.com/carbonfact/lca-database-footwear-apparel), release v.1.1.0 (CC BY-SA 4.0): CO₂e and water scarcity per kg for each factory step, world averages. Pinned because later releases withdrew the spinning, knitting and assembly values for correction | 2, 3, 8, 9 |
-| Norway | [Norway post-consumer garments](https://zenodo.org/records/20440761): 16,464 garments from donation and textile-waste collection in six cities, summer 2025 | 1, 3, 6, 7, 8, 9 |
+| Norway | [Norway post-consumer garments](https://zenodo.org/records/20440761): 16,464 garments from donation and textile-waste collection in six cities, summer 2025 | 1,2, 3, 6, 7, 8, 9 |
 | Sweden | [Clothing dataset for second-hand fashion](https://zenodo.org/records/12518734): 24,572 garments labelled at Wargön Innovation's sorting plant | 5 |
 | Eurostat | [env_wasgen](https://ec.europa.eu/eurostat/databrowser/view/env_wasgen/default/table): EU27 textile waste (code W076) in tonnes, 2004–2024 | 4 |
 | Published figures | Ellen MacArthur Foundation, *A New Textiles Economy* (2017); [US EPA textiles data](https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/textiles-material-specific-data); Mekonnen & Hoekstra (2011) water footprint; Barnardo's UK survey (2015) | 1, 4, 6, 8, 9 |
@@ -103,7 +103,7 @@ or decoration field counts as none. `fails_at` is the first check a garment fail
 - `norway_*`: dataset totals and the share of blends. `eu_*`, `wears_decline_share`: frame 4.
 - `sweden_*`: frame 5 totals, the export share and the raw label counts.
 - `recyclable_share`, `recycling_funnel_garments`, `us_textile_*` (EPA 2018): frame 6.
-- `waste_*`: frame 7 (garments graded, wearable and looks-new shares, price-tag rate and grade).
+- `waste_*`: frame 7, frame 8 (garments graded, wearable and looks-new shares, price-tag rate and grade).
 - `wears_reference`: the 7 wears of the UK survey, frame 9.
 
 ## How each category is shown
