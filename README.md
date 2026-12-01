@@ -53,8 +53,7 @@ python -I scripts/pipeline/build_data.py data/raw public/data
 
 - **Website:** [D3.js](https://d3js.org) 7 (scales, shapes, data loading), [Svelte](https://svelte.dev) 5,
   [Vite](https://vite.dev) 8, TypeScript 6
-- **Data pipeline:** [pandas](https://pandas.pydata.org); truststore (optional, lets Python's downloads use the Windows
-  certificate store)
+- **Data pipeline:** [pandas](https://pandas.pydata.org)
 - **Data sources:** Carbonfact LCA database v1.1.0; Norway post-consumer garments (Zenodo 20440761); Swedish second-hand
   sorting labels (Zenodo 12518734); Eurostat env_wasgen; published figures from the Ellen MacArthur Foundation (2017),
   US EPA, Mekonnen & Hoekstra (2011) and a 2015 Barnardo's UK survey
