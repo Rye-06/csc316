@@ -126,11 +126,13 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
   .paid { margin: 14px 0 0; text-align: center; border-top: 1px dashed var(--rule); padding-top: 12px; display: flex; flex-direction: column; align-items: center; }
   .stamp {
     display: inline-block; color: var(--worse); font-weight: 600; font-size: var(--t-title); letter-spacing: 0.2em;
-    border: 3px solid var(--worse); border-radius: 6px; padding: 2px 10px 2px 14px; transform: rotate(-8deg);
-    margin: 0.45em 0; opacity: 0; scale: 1.8;
+    border: 3px solid var(--worse); border-radius: 6px; padding: 2px 10px 2px 14px;
+    /* Keep tilt and scale together in transform: the production CSS minifier folds a separate `scale` into transform,
+       so animating `scale` back to 1 would leave the stamp at 1.8x, covering the text under it. */
+    margin: 0.45em 0; opacity: 0; transform: rotate(-8deg) scale(1.8);
   }
   .on .stamp { animation: stamp 380ms 1.5s cubic-bezier(.5,0,.6,1.4) forwards; }
-  @keyframes stamp { to { opacity: 1; scale: 1; } }
+  @keyframes stamp { to { opacity: 1; transform: rotate(-8deg) scale(1); } }
   .when { display: block; margin-top: 4px; color: color-mix(in srgb, var(--worse) 75%, var(--ink)); } /* small text: deepened red reads in both modes */
 
   /* beat 2: bin + share */
@@ -154,7 +156,7 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
 
   @media (prefers-reduced-motion: reduce) {
     :global(html:not(.motion)) .receipt { transition: none; }
-    :global(html:not(.motion)) :is(.stamp, .bin .shirt) { animation: none; opacity: 1; scale: 1; transform: none; }
+    :global(html:not(.motion)) :is(.stamp, .bin .shirt) { animation: none; opacity: 1; transform: none; }
     :global(html:not(.motion)) .stamp { transform: rotate(-8deg); }
     :global(html:not(.motion)) .tag { animation: none; }
   }
