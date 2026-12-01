@@ -47,7 +47,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 </script>
 
 <p class="headline">
-  Almost all of a T-shirt's factory carbon comes from <strong>making the fabric</strong>. Sewing is a sliver:
+  Almost all of a T-shirt's factory carbon comes from <strong>the making of a fabric</strong>. Sewing is a sliver:
   <strong>about {fmtShare(sewingShare)}</strong>.
 </p>
 
@@ -99,7 +99,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
       <g class="note" class:on={shown}>
         <path class="bracket" d="M{lx + 6},{height} h6 V{fabricTop + 2} h-6" />
         <text x={lx + 18} y={(height + fabricTop) / 2} dy="-0.2em"><tspan class="big">~{fmtShare(1 - sewingShare)}</tspan></text>
-        <text x={lx + 18} y={(height + fabricTop) / 2} dy="1.1em">{narrow ? "fabric" : "making the fabric"}</text>
+        <text x={lx + 18} y={(height + fabricTop) / 2} dy="1.1em">{narrow ? "fabric" : "making of a fabric"}</text>
         <path class="leader" d="M{lx + 3},{sewY + 1} L{lx + 16},{sewY - 14} h4" />
         <text class="sew" x={lx + 22} y={sewY - 14} dy="0.35em">~{fmtShare(sewingShare)} sewing{narrow ? "" : ` (${sewingGrams} g)`}</text>
       </g>

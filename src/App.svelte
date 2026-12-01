@@ -73,7 +73,7 @@
         <h2><span>The carbon is set in the factory</span></h2>
       </header>
 
-      <VisCard frame={2} id="f2" question="Which factory step makes the carbon?" title="The making of the fabric"
+      <VisCard frame={2} id="f2" question="Which factory step makes the carbon?" title="Making of a fabric"
         source="Carbonfact LCA (v1.1.0); T-shirt weight from the Norway garments">
         <FabricStages data={data.tshirtStages} facts={f} />
       </VisCard>

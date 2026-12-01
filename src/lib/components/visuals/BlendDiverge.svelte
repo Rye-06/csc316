@@ -88,6 +88,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 </p>
 
 <ul class="legend" aria-label="Legend">
+  <li class="base"><svg width="4" height="16" aria-hidden="true"><line x1="2" x2="2" y1="0" y2="16" class="zero" /></svg>Baseline (centre line) = {baseline.fabric}</li>
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(1, 7, 28, 1)} class="h-worse" /></svg>Worse</li>
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(29, 7, 28, -1)} class="h-better" /></svg>Better</li>
   {#if charted.length}
@@ -258,8 +259,9 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0 0 4px; padding: 0; font-size: var(--t-label); color: var(--muted); }
   .legend li { display: flex; align-items: center; gap: 6px; }
   .legend .muted { color: var(--faint); }
-  .legend li:nth-child(1) { color: color-mix(in srgb, var(--worse) 70%, var(--ink)); font-weight: 600; }
-  .legend li:nth-child(2) { color: color-mix(in srgb, var(--better) 70%, var(--ink)); font-weight: 600; }
+  .legend .base { font-weight: 600; color: var(--ink); }
+  .legend li:nth-child(2) { color: color-mix(in srgb, var(--worse) 70%, var(--ink)); font-weight: 600; }
+  .legend li:nth-child(3) { color: color-mix(in srgb, var(--better) 70%, var(--ink)); font-weight: 600; }
   .n-worse { color: color-mix(in srgb, var(--worse) 70%, var(--ink)); font-weight: 600; }
   .n-better { color: color-mix(in srgb, var(--better) 70%, var(--ink)); font-weight: 600; }
   .t-co2 { fill: color-mix(in srgb, var(--series-2) 60%, var(--ink)); color: color-mix(in srgb, var(--series-2) 60%, var(--ink)); }
