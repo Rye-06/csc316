@@ -73,12 +73,12 @@
         <h2><span>The carbon is set in the factory</span></h2>
       </header>
 
-      <VisCard frame={2} id="f2" question="Which factory step makes the carbon?" title="Making the fabric, not sewing it"
+      <VisCard frame={2} id="f2" question="Which factory step makes the carbon?" title="The making of the fabric"
         source="Carbonfact LCA (v1.1.0); T-shirt weight from the Norway garments">
         <FabricStages data={data.tshirtStages} facts={f} />
       </VisCard>
 
-      <VisCard frame={3} id="f3" question="Does the fibre mix matter?" title="At the factory, 65/35 poly-cotton is worse than either pure fibre"
+      <VisCard frame={3} id="f3" question="Does the fibre mix matter?" title="65/35 poly-cotton is more harmful versus 100% polyester, when compared against 100% cotton"
         source="Carbonfact LCA (v1.1.0); fibre labels from the Norway garments">
         <BlendDiverge data={data.blends} steps={data.blendSteps} />
       </VisCard>
@@ -86,10 +86,10 @@
 
     <section id="scale" class="chapter c2">
       <header class="chapter-head">
-        <p class="num">Rising insights · II · Bought</p>
-        <h2><span>We buy more and wear it less</span></h2>
+        <p class="num">Rising insights · II · Bought and Thrown</p>
+        <h2><span>We buy more, wear it less and throw more out</span></h2>
       </header>
-      <VisCard frame={4} id="f4" question="Is it getting worse?" title="We buy more, wear it less and throw more out"
+      <VisCard frame={4} id="f4" question="A scary trend" title="We buy more, wear it less and throw more out"
         source="Ellen MacArthur Foundation, A New Textiles Economy (2017); US EPA, Textiles: Material-Specific Data; Eurostat env_wasgen">
         <GrowthLines data={data.growth} eu={data.euWaste} />
       </VisCard>
@@ -163,7 +163,7 @@
       <li><strong>Swedish second-hand sorting</strong> (Zenodo 12518734): {fmtInt(f.sweden_items)} garments labelled at one plant, Wargön Innovation's, for an AI project. Labels are where sorters meant each garment to go, not where it ended up (Myrorna's shop stock is left out).</li>
       <li><strong>Eurostat env_wasgen</strong>: EU27 textile waste (W076), households and textile, clothing and leather manufacturing (NACE C13–C15), {f.eu_years[0]}–{f.eu_years[1]}. The {f.eu_years[1]} values are flagged as imputed; the industry classification changed in 2008.</li>
       <li><strong>Ellen MacArthur Foundation</strong>, <em>A New Textiles Economy</em> (2017): about 50 billion garments sold in 2000, over 100 billion in 2015; garments worn 36% fewer times than 15 years before. Estimates of world clothing volume vary widely between sources.</li>
-      <li><strong>US EPA</strong>, <em>Textiles: Material-Specific Data</em>: textile waste generated, recycled and landfilled, in US short tons. {f.us_textile_year} is the latest year used.</li>
+      <li><strong>US EPA</strong>, <em>Textiles: Material-Specific Data</em>: textile waste generated, recycled and landfilled, in US short tons. Frame 4 uses 2000–2015; frame 6 uses {f.us_textile_year}, EPA's latest year.</li>
       <li><strong>Barnardo's</strong> survey of UK women (2015), as reported in the press: the average purchase worn at most {f.wears_reference} times. A reference point, not a world average.</li>
       <li><strong>Water footprint</strong> (Mekonnen &amp; Hoekstra 2011, Table 3): 9,982 L per kg of cotton fabric, rounded to 10,000: 54% rain, 33% rivers and aquifers, 13% to dilute pollution. Applied to {fmtInt(f.tshirt_weight_kg * 1000)} g, the median of all {fmtInt(f.tshirt_count)} T-shirts in the Norway data (every size and fibre). Adult all-cotton T-shirts there weigh {fmtInt(f.tshirt_adult_cotton_weight_kg * 1000)} g, which would raise the water and carbon by {Math.round((f.tshirt_adult_cotton_weight_kg / f.tshirt_weight_kg - 1) * 100)}%.</li>
     </ul>

@@ -102,8 +102,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
   <strong>{fmtInt(prod.last.value)} billion</strong> a year, and each was worn <strong>{fmtInt(100 - wears.last.index)}% fewer times</strong>.
 </p>
 <p class="sub">
-  US textile waste grew {fmtInt(waste.index - 100)}% from {waste0.year} to {waste.year}, the latest EPA year. Each line starts at 0% in {firstYear}; dots are the
-  published figures, joined by straight lines.
+  US textile waste grew {fmtInt(waste.index - 100)}% from {waste0.year} to {waste.year}. Each line starts at 0% in {firstYear}.
 </p>
 
 <ul class="legend" aria-label="Legend">
@@ -209,8 +208,7 @@ Hover/arrow keys: crosshair snaps to the nearest year with data; tooltip lists e
       {/snippet}
     </ChartFrame>
     <p class="inset-note">
-      Dashed = no household data. {euLast("Households").year} is Eurostat-imputed. Part of the factory drop may be a 2008 reclassification;
-      part of the household rise may be better collection.
+      Dashed = no household data.
     </p>
   </aside>
 </div>

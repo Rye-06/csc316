@@ -98,7 +98,9 @@ for (const r of wc) {
 const gr = T["growth.csv"];
 const wears = gr.filter((r) => r.series === "Wears per garment");
 check(near(1 - wears.at(-1).value / wears[0].value, facts.wears_decline_share, 0.001), "wears decline vs growth.csv");
-check(gr.filter((r) => r.series === "US textile waste").at(-1).value === facts.us_textile_waste_mtons, "US textile waste last year vs facts");
+const usWaste = gr.filter((r) => r.series === "US textile waste");
+check(usWaste.at(-1).year === 2015, "frame 4: US textile waste series should end in 2015");
+check(usWaste.at(-1).year <= facts.us_textile_year, "frame 4 US series runs past the EPA year used in frame 6");
 for (const s of new Set(gr.map((r) => r.series))) check(gr.find((r) => r.series === s).index === 100, `growth: ${s} starts at 100`);
 const eu = T["eu_textile_waste.csv"], hh = eu.filter((r) => r.sector === "Households");
 check(hh.at(-1).tonnes === facts.eu_households_tonnes_last, "EU households last year vs facts");

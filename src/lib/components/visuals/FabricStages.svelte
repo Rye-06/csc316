@@ -1,7 +1,7 @@
 <!-- Storyboard frame 2, "Making the fabric" (sketch 11). Data: Carbonfact, factory steps of a knitted T-shirt
 (tshirt_stages.csv, per kg of T-shirt, material losses applied), scaled to one T-shirt by the median weight of the Norway
 T-shirts (facts.tshirt_weight_kg, 140 g) so the cotton bar matches the receipt in frame 8.
-One stacked bar per fibre: spinning, knitting, dyeing (shades of one hue, faint to strong in process order) and sewing (ink),
+One stacked bar per fibre: spinning, knitting, dyeing (one distinct hue each) and sewing (ink),
 so position on a common scale carries the totals and the one contrasting colour carries the message: sewing is a sliver.
 When the frame scrolls into view the bars build up one factory step at a time; then a bracket labels "making the fabric"
 and a leader line points at the sewing slice. Hovering a step (in the bars or the key) focuses it in every bar. -->
@@ -48,10 +48,8 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 
 <p class="headline">
   Almost all of a T-shirt's factory carbon comes from <strong>making the fabric</strong>. Sewing is a sliver:
-  <strong>about {fmtShare(sewingShare)}</strong> in this model.
+  <strong>about {fmtShare(sewingShare)}</strong>.
 </p>
-<p class="sub">Factory CO₂e to make one {grams} g T-shirt, one factory step at a time. Making the fibre itself (cotton or sheep farming,
-  plastic from oil) is not included, so the bars don't rank the fibres.</p>
 
 <ul class="key" aria-label="Factory steps">
   {#each STAGES as s (s.key)}
@@ -78,7 +76,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
       {#each y.ticks(4) as t (t)}
         <g class="tick" transform="translate(0,{y(t)})"><line x1="0" x2={width - noteW} /><text x="-8" dy="0.32em" text-anchor="end">{t}</text></g>
       {/each}
-      <text class="axis-label" x="-8" y="-12">kg CO₂e, fibre not included</text>
+      <text class="axis-label" x="-8" y="-12">kg CO₂e</text>
 
       {#each bars as b, bi (b.material)}
         {@const bx = x(b.material) ?? 0}
@@ -110,8 +108,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 </div>
 
 <p class="note-text">
-  Sewing is the thin line on top of each bar. Carbonfact world averages, factory steps only (no fibre production, shipping or washing).
-  <strong>Provisional:</strong> Carbonfact has since withdrawn its spinning, knitting and sewing values for correction, so the exact split may change.
+  Sewing is the thin line on top of each bar. These are the Carbonfact world averages, factory steps only (no fibre production, shipping or washing).
 </p>
 
 {#if tip && tipBar && tipSeg}
@@ -142,8 +139,9 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
 
   /* one hue, faint to strong in process order; sewing is the one ink-coloured step (dark in light mode, light in dark
      mode, so the note under the chart doesn't name its colour) */
-  .s1 { fill: color-mix(in srgb, var(--series-2) 38%, var(--card)); background: color-mix(in srgb, var(--series-2) 38%, var(--card)); }
-  .s2 { fill: color-mix(in srgb, var(--series-2) 68%, var(--card)); background: color-mix(in srgb, var(--series-2) 68%, var(--card)); }
+  /* one distinct hue per factory step (the colour-blind-checked categorical slots); sewing stays ink so it stands out */
+  .s1 { fill: var(--series-1); background: var(--series-1); }
+  .s2 { fill: var(--series-3); background: var(--series-3); }
   .s3 { fill: var(--series-2); background: var(--series-2); }
   .s4 { fill: var(--ink); background: var(--ink); }
 
@@ -162,7 +160,7 @@ and a leader line points at the sewing slice. Hovering a step (in the bars or th
   .note { opacity: 0; transition: opacity 600ms 2000ms; }
   .note.on { opacity: 1; }
   .note text { fill: var(--ink); }
-  .big { font-size: var(--t-title); font-weight: 600; fill: color-mix(in srgb, var(--series-2) 70%, var(--ink)); }
+  .big { font-size: var(--t-title); font-weight: 600; fill: var(--ink); }
   .bracket, .leader { fill: none; stroke: var(--ink); stroke-width: 1.5; }
   .sew { font-weight: 600; }
   .note-text { margin: 8px 0 0; color: var(--faint); font-size: var(--t-label); }

@@ -40,7 +40,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   const similar = $derived(rows.filter(isSimilar));
   const shown = $derived(rows.filter((d) => !isSimilar(d)));
   const others = $derived(shown.filter((d) => d.fabric !== baseline.fabric));
-  const charted = $derived([baseline, ...others]); // the baseline row gives the Norway counts their reference
+  const charted = $derived(others); // 100% cotton is the zero line, not a row of its own
   // "Worst" = largest combined % increase across both measures; it drives the headline.
   const score = (d: Row) => d.co2_pct + d.water_pct;
   const worst = $derived(others.reduce((a, b) => (score(b) > score(a) ? b : a)));
@@ -83,24 +83,15 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 </script>
 
 <p class="headline">
-  <strong>{worst.fabric}</strong> is no middle ground. It has <strong>{fmtPct(worst.co2_pct)} CO₂e</strong>
-  and <strong>{fmtPct(worst.water_pct)} water scarcity</strong> versus 100% cotton, and {fmtPct(worst.co2_vs_polyester_pct)} and
-  {fmtPct(worst.water_vs_polyester_pct)} versus 100% polyester.
-</p>
-<p class="sub">
-  The model dyes the blend {dyeBaths(worst.fabric) === 2 ? "in two baths" : `in ${dyeBaths(worst.fabric)} bath(s)`}, one for each fibre.
-  {#if similar.length}
-    {similar.map((d) => d.fabric).join(" and ")}{similar.every((d) => dyeBaths(d.fabric) === 1) ? ", dyed once," : ""}
-    {similar.length > 1 ? "are" : "is"} within ±{SAME}% of {baseline.fabric} and not charted, so not every blend is worse.
-  {/if}
-  Factory steps only, per 1 kg of woven fabric: making the fibre is not included and could change the ranking.
+  <strong>{worst.fabric}</strong> has <strong>{fmtPct(worst.co2_pct)} CO₂e</strong>
+  and <strong>{fmtPct(worst.water_pct)} water scarcity</strong> versus 100% cotton.
 </p>
 
 <ul class="legend" aria-label="Legend">
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(1, 7, 28, 1)} class="h-worse" /></svg>Worse</li>
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(29, 7, 28, -1)} class="h-better" /></svg>Better</li>
   {#if charted.length}
-    <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="h-same" /></svg>Baseline or same (±{SAME}%)</li>
+    <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="h-same" /></svg>About the same (±{SAME}%)</li>
   {/if}
   <li class="muted">Longer arrow = bigger change</li>
 </ul>
@@ -160,8 +151,6 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
         {/each}
       </g>
     {/each}
-    <text class="axis-label" x={labelW + panelW / 2} y={height + 32} text-anchor="middle" style:display={narrow ? "none" : null}>0 = {baseline.fabric}</text>
-    <text class="axis-label" x={labelW + panelW * 1.5 + gap} y={height + 32} text-anchor="middle" style:display={narrow ? "none" : null}>0 = {baseline.fabric}</text>
 
     <g transform="translate({countX},0)">
       <text class="panel-title" x={countW / 2} y="-36" text-anchor="middle">{narrow ? "Norway" : "Seen in Norway"}</text>
@@ -227,8 +216,6 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 </details>
 <p class="note-text">
   Water scarcity weights each litre by how short of water the place using it is (m³ world-eq), so it differs from the litres in frame 1.
-  Carbonfact v1.1.0 world averages with factory losses. Norway = garments with that shell fabric, knit and woven; the poly-cotton count is any
-  mix, not only 65/35. <strong>Provisional:</strong> the two dye baths are a modelling assumption, and Carbonfact has since withdrawn its spinning values for correction.
 </p>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

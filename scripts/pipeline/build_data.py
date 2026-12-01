@@ -12,7 +12,7 @@ Sources (see public/data/README.md for licences and links):
   eurostat/     env_wasgen, textile wastes (W076), EU27_2020, tonnes.
 Plus published figures, not downloaded: the global average water footprint of cotton fabric (Mekonnen & Hoekstra 2011,
 Table 3: 9,982 m3 per tonne, rounded to 10,000 L per kg), garments sold and wears per garment (Ellen MacArthur Foundation
-2017) and US textile waste (EPA, 2000-2018).
+2017) and US textile waste (EPA, 2000-2015 in frame 4; 2018 recycling and landfill shares in frame 6).
 
 The pipeline has three layers:
   1. Load + schema check: every raw file must have the columns we use, or the run stops with a clear message.
@@ -447,7 +447,8 @@ EMF = "Ellen MacArthur Foundation 2017"  # A New Textiles Economy, p. 18 fig. 1 
 EPA = "EPA, Textiles: Material-Specific Data"  # textiles generated, million US short tons
 PUBLISHED = [  # (series, unit, source, {year: value})
     ("Garments sold", "billion pieces", EMF, {2000: 50, 2015: 100}),  # 2015 is "more than 100 billion"
-    ("US textile waste", "million US tons", EPA, {2000: 9.48, 2005: 11.51, 2010: 13.22, 2015: 16.06, 2017: 16.89, 2018: 17.03}),
+    # frame 4 stops at 2015, the same end year as the garments and wears series, so all three lines span 2000-2015
+    ("US textile waste", "million US tons", EPA, {2000: 9.48, 2005: 11.51, 2010: 13.22, 2015: 16.06}),
     ("Wears per garment", "index", EMF, {2000: 100, 2015: 64}),  # "decreased by 36% compared to 15 years ago"
 ]
 growth = []
