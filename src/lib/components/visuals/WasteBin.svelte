@@ -2,8 +2,9 @@
 stream, condition graded 1-5 (waste_condition.csv), shown as N garments by condition and garment type (waste_icons.csv).
 N (135) is as many garments as it takes for one to carry a price tag, so the single tagged garment is the true rate.
 The reader drags handfuls from a pile of grey, unsorted garments into a wheelie bin (or taps the pile / presses Enter).
-Each garment shows its condition when it lands: a colour plus wear marks (pilling, a stain, a rip, holes). An arrow points from the pile to the bin until the pile is gone; a small "Skip" button tips the rest in for readers who
-want the data fast. Hovering or tapping a legend key picks out its garments in the bin (the pile stays solid). Once all are
+Each garment shows its condition when it lands: a colour plus wear marks (pilling, a stain, a rip, holes). An arrow points
+from the pile to the bin until the pile is gone; a small "Skip" button tips the rest in for readers who want the data
+fast. Hovering or tapping a legend key picks out its garments in the bin (the pile stays solid). Once all are
 in, they sort themselves: looks new (5) at the bottom up to beyond repair (1) at the top, the legend slides to label each
 band, and `done` turns true (the page un-blurs the frame title then, and the headline's locked numbers open). Narrow screens use 9 columns and put the legend
 under the bin so the garments stay readable.
@@ -14,6 +15,7 @@ current position and then sent to its slot on the next frame, so the move still 
   import { onDestroy } from "svelte";
   import Tooltip from "../ui/Tooltip.svelte";
   import Locked from "../ui/Locked.svelte";
+  import { reducedMotion } from "../../utils/inview";
   import { fmtInt, fmtShare } from "../../utils/format";
   import type { Facts, Garment, WasteConditionRow, WasteIconRow } from "../../data/types";
   import { SHAPES, ORDER, mulberry32 } from "./garments";
@@ -73,7 +75,7 @@ current position and then sent to its slot on the next frame, so the move still 
   // in, the pile can't be grabbed, tapped or tipped again, so no garment is ever queued twice.
   let pouring = $state(false);
 
-  const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const reduce = reducedMotion();
   const ms = (t: number) => (reduce ? 0 : t);
   let timers: ReturnType<typeof setTimeout>[] = [];
   const later = (t: number, fn: () => void) => { timers.push(setTimeout(fn, ms(t))); };
@@ -359,7 +361,7 @@ current position and then sent to its slot on the next frame, so the move still 
     aria-label="Bin of {N} garments from Norway's textile waste, by condition" class:dragging
     onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onlostpointercapture={onUp}>
     <defs>
-      <clipPath id="wb-body"><path d={binPath} /></clipPath>
+      <clipPath id="{uid}-body"><path d={binPath} /></clipPath>
       {#each ORDER as g (g)}<clipPath id="{uid}-{g}"><path d={SHAPES[g].d} /></clipPath>{/each}
     </defs>
 
@@ -389,7 +391,7 @@ current position and then sent to its slot on the next frame, so the move still 
     {/each}
     <path class="handle" d="M{L.binX + L.topW + 0.25 * L.c},{L.rimY + 0.15 * L.c} h{0.75 * L.c} v{1.1 * L.c}" />
     <path d={binPath} class="body" class:target={overBin} />
-    <g clip-path="url(#wb-body)" class="ribs">
+    <g clip-path="url(#{uid}-body)" class="ribs">
       {#each [0.25, 0.5] as f}
         <line x1={L.binX + f * TAPER * L.c} x2={L.binX + TAPER * L.c * (1 + f)} y1={L.topY} y2={L.botY} />
         <line x1={L.binX + L.topW - f * TAPER * L.c} x2={L.binX + L.topW - TAPER * L.c * (1 + f)} y1={L.topY} y2={L.botY} />
@@ -641,7 +643,7 @@ current position and then sent to its slot on the next frame, so the move still 
   .tt-dim { opacity: 0.75; }
 
   @media (prefers-reduced-motion: reduce) {
-    .item, .item .y, .key, .lid, .art, .pick { transition: none !important; }
-    .hint, .guide { animation: none; }
+    :global(html:not(.motion)) :is(.item, .item .y, .key, .lid, .art, .pick) { transition: none !important; }
+    :global(html:not(.motion)) :is(.hint, .guide) { animation: none; }
   }
 </style>

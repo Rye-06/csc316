@@ -55,5 +55,5 @@ the answer as a message (title), the chart, then a footer naming the dataset.
   h3 > span { display: block; transition: filter 900ms ease, opacity 900ms ease; }
   h3 .blurred { filter: blur(7px); opacity: 0.6; user-select: none; }
   footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: var(--t-label); color: var(--faint); }
-  @media (prefers-reduced-motion: reduce) { h3 > span, .lock i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { :global(html:not(.motion)) :is(h3 > span, .lock i) { transition: none; } }
 </style>

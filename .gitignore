@@ -11,7 +11,7 @@ drafts/
 *.zip
 *.docx
 
-# raw downloaded datasets (rebuilt by scripts/pipeline/fetch_all.sh)
+# raw downloaded datasets (rebuilt by scripts/pipeline/fetch_all.py or fetch_all.sh)
 /data/
 
 # editor / tool / OS files

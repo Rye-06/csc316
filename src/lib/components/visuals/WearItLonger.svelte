@@ -196,5 +196,5 @@ of UK women, 2015). Production only: washing is not included.
   .now-label { font-weight: 600; font-variant-numeric: tabular-nums; }
   .hit { fill: transparent; cursor: ew-resize; touch-action: none; }
 
-  @media (prefers-reduced-motion: reduce) { .slice { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { :global(html:not(.motion)) .slice { transition: none; } }
 </style>

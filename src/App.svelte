@@ -54,14 +54,14 @@
       <a class="cue" href="#f2">So where does a T-shirt's footprint come from? ↓</a>
     </div>
     <figure class="hero-fig">
-    <svg class="hero-shirt" viewBox="0 0 200 222" aria-hidden="true">
-      <defs><clipPath id="hero-shirt-clip"><path d="M62,12 L84,4 Q100,22 116,4 L138,12 L192,46 L170,84 L150,72 L150,214 L50,214 L50,72 L30,84 L8,46 Z" /></clipPath></defs>
-      <path class="outline" d="M62,12 L84,4 Q100,22 116,4 L138,12 L192,46 L170,84 L150,72 L150,214 L50,214 L50,72 L30,84 L8,46 Z" />
-      <!-- the whole shirt = the water footprint; it fills to the share taken from rivers and aquifers (33% of its area) -->
-      <g clip-path="url(#hero-shirt-clip)"><rect class="fillwater" x="0" y="0" width="200" height="222" /></g>
-      <path class="drop" d="M100,64 C112,84 120,96 120,108 A20,20 0 0 1 80,108 C80,96 88,84 100,64 Z" />
-    </svg>
-    <figcaption>Whole shirt = {fmtInt(f.tshirt_water_litres)} L. Filled {fmtShare(f.tshirt_blue_water_share)}: taken from rivers and aquifers. The rest: rain, and water to dilute pollution.</figcaption>
+      <svg class="hero-shirt" viewBox="0 0 200 222" aria-hidden="true">
+        <defs><clipPath id="hero-shirt-clip"><path d="M62,12 L84,4 Q100,22 116,4 L138,12 L192,46 L170,84 L150,72 L150,214 L50,214 L50,72 L30,84 L8,46 Z" /></clipPath></defs>
+        <path class="outline" d="M62,12 L84,4 Q100,22 116,4 L138,12 L192,46 L170,84 L150,72 L150,214 L50,214 L50,72 L30,84 L8,46 Z" />
+        <!-- the whole shirt = the water footprint; it fills to the share taken from rivers and aquifers (33% of its area) -->
+        <g clip-path="url(#hero-shirt-clip)"><rect class="fillwater" x="0" y="0" width="200" height="222" /></g>
+        <path class="drop" d="M100,64 C112,84 120,96 120,108 A20,20 0 0 1 80,108 C80,96 88,84 100,64 Z" />
+      </svg>
+      <figcaption>Whole shirt = {fmtInt(f.tshirt_water_litres)} L. Filled {fmtShare(f.tshirt_blue_water_share)}: taken from rivers and aquifers. The rest: rain, and water to dilute pollution.</figcaption>
     </figure>
   </header>
 

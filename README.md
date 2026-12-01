@@ -79,8 +79,11 @@ drafts/                            local only (git-ignored): standalone design d
 
 - D3 does the maths (scales, axes, shapes, stacks); Svelte owns the DOM. Draw inside `ChartFrame`'s `children` snippet.
 - Colours come from CSS tokens in `app.css` (validated colour-blind-safe categorical slots, red/green diverging for worse/better, with blue kept for water).
-- Charts should have hover and keyboard access plus a numbers table. Current gaps: the tooltips in frames 2, 3 and 5
-  open on pointer events only, and frames 8 and 9 have no numbers table.
+- Charts should have hover and keyboard access plus a numbers table. Current gaps: the tooltips in frames 2, 3 and 5,
+  on frame 4's EU panel, and on the garments (frames 6 and 7) and sieve questions (frame 6) open on pointer events only;
+  frame 4's line highlighting is pointer only; frames 8 and 9 have no numbers table.
+- Gate every `prefers-reduced-motion` CSS rule with `:global(html:not(.motion))`, and use `reducedMotion()` from
+  `inview.ts` in scripts, so `?motion` keeps working.
 
 ## Commenting
 

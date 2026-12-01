@@ -30,11 +30,13 @@ UA = {"User-Agent": "csc316-pipeline"}
 
 
 def get(url):
+    """Return the body of url as bytes."""
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r:
         return r.read()
 
 
 def save(path, url):
+    """Download url to path, unless the file is already there and --force was not passed."""
     if os.path.exists(path) and not FORCE:
         print("  have", os.path.relpath(path, ROOT))
         return

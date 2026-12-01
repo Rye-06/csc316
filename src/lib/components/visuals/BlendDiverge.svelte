@@ -20,27 +20,17 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
 
   const uid = $props.id();
   const SAME = 2; // |% change| at or below this reads as "about the same": finer than world-average factors can resolve
-  const bases = [
-    { key: "cotton", fabric: "100% cotton" },
-    { key: "polyester", fabric: "100% polyester" },
-  ] as const;
-  // Fixed, with no UI to change it: the story compares with 100% cotton. The data also holds the vs-polyester columns.
-  const base: "cotton" | "polyester" = "cotton";
+  const BASELINE = "100% cotton"; // the story compares every fabric with pure cotton
 
-  // co2_pct / water_pct = % change against the chosen baseline.
+  // co2_pct / water_pct = % change against the baseline. blends.csv also holds vs-polyester columns, unused here.
   type Row = BlendRow & { co2_pct: number; water_pct: number };
-  const rows: Row[] = $derived(data.map((d) => ({
-    ...d,
-    co2_pct: base === "cotton" ? d.co2_vs_cotton_pct : d.co2_vs_polyester_pct,
-    water_pct: base === "cotton" ? d.water_vs_cotton_pct : d.water_vs_polyester_pct,
-  })));
-  const baseline = $derived(rows.find((d) => d.fabric === bases.find((b) => b.key === base)!.fabric) ?? rows[0]);
+  const rows: Row[] = $derived(data.map((d) => ({ ...d, co2_pct: d.co2_vs_cotton_pct, water_pct: d.water_vs_cotton_pct })));
+  const baseline = $derived(rows.find((d) => d.fabric === BASELINE) ?? rows[0]);
   // A fabric within ±SAME% on both measures would only be a dot at 0, so it is named in the text instead of charted.
   const isSimilar = (d: Row) => d.fabric !== baseline.fabric && Math.abs(d.co2_pct) <= SAME && Math.abs(d.water_pct) <= SAME;
   const similar = $derived(rows.filter(isSimilar));
   const shown = $derived(rows.filter((d) => !isSimilar(d)));
-  const others = $derived(shown.filter((d) => d.fabric !== baseline.fabric));
-  const charted = $derived(others); // 100% cotton is the zero line, not a row of its own
+  const others = $derived(shown.filter((d) => d.fabric !== baseline.fabric)); // arrow rows: the baseline is the zero line
   // "Worst" = largest combined % increase across both measures; it drives the headline.
   const score = (d: Row) => d.co2_pct + d.water_pct;
   const worst = $derived(others.reduce((a, b) => (score(b) > score(a) ? b : a)));
@@ -61,9 +51,9 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   ] as const;
 
   // tone: class and colour for a % change. split: break a fabric name at its first space into two axis-label lines.
-  // The pointer handlers below make the tooltip follow the cursor.
   const tone = (v: number) => (Math.abs(v) <= SAME ? "same" : v > 0 ? "worse" : "better");
   const split = (name: string) => { const i = name.indexOf(" "); return i < 0 ? [name] : [name.slice(0, i), name.slice(i + 1)]; };
+  // pointer handlers: the tooltip follows the cursor
   const enter = (d: Row, e: PointerEvent) => { hovered = d.fabric; tip = { x: e.clientX, y: e.clientY }; };
   const move = (e: PointerEvent) => (tip = { x: e.clientX, y: e.clientY });
   const leave = () => (hovered = null);
@@ -91,14 +81,14 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   <li class="base"><svg width="4" height="16" aria-hidden="true"><line x1="2" x2="2" y1="0" y2="16" class="zero" /></svg>Baseline (centre line) = {baseline.fabric}</li>
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(1, 7, 28, 1)} class="h-worse" /></svg>Worse</li>
   <li><svg width="30" height="14" aria-hidden="true"><path d={arrow(29, 7, 28, -1)} class="h-better" /></svg>Better</li>
-  {#if charted.length}
+  {#if others.length}
     <li><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="h-same" /></svg>About the same (±{SAME}%)</li>
   {/if}
   <li class="muted">Longer arrow = bigger change</li>
 </ul>
 
 <ChartFrame label="Diverging arrows: percent change in CO2e and water scarcity versus {baseline.fabric} for {others.map((d) => `${d.fabric} (CO2e ${fmtPct(d.co2_pct)}, water ${fmtPct(d.water_pct)})`).join('; ')}."
-  height={64 + charted.length * 76 + 34} margin={{ top: 56, right: 4, bottom: 34, left: 0 }}>
+  height={64 + others.length * 76 + 34} margin={{ top: 56, right: 4, bottom: 34, left: 0 }}>
   {#snippet children({ width, height })}
     {@const narrow = width < 560}
     {@const labelW = narrow ? 0 : 150}
@@ -109,13 +99,13 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     {@const zero = panelW / 2}
     {@const lim = max(others, (d) => Math.max(Math.abs(d.co2_pct), Math.abs(d.water_pct))) || 1}
     {@const len = scaleLinear().domain([0, lim]).range([0, zero - (narrow ? 6 : 46)])}
-    {@const row = scaleBand<string>().domain(charted.map((d) => d.fabric)).range([0, height]).paddingInner(0.12)}
+    {@const row = scaleBand<string>().domain(others.map((d) => d.fabric)).range([0, height]).paddingInner(0.12)}
     {@const rMax = Math.min(row.bandwidth() / 2 - 4, narrow ? 16 : 24)}
     {@const r = scaleSqrt().domain([0, max(rows, (d) => d.n_norway) || 1]).range([0, rMax])}
     {@const countX = labelW + panelW * 2 + gap * 2}
 
     <!-- row bands double as hit targets: hovering a fabric anywhere in its row focuses it -->
-    {#each charted as d (d.fabric)}
+    {#each others as d (d.fabric)}
       <rect class="band" class:on={hovered === d.fabric} x="0" y={row(d.fabric)} width={width} height={row.bandwidth()} rx="6"
         role="img" aria-label="{d.fabric}: CO2e {fmtPct(d.co2_pct)}, water scarcity {fmtPct(d.water_pct)} versus {baseline.fabric}"
         onpointerenter={(e) => enter(d, e)} onpointermove={move} onpointerleave={leave} />
@@ -130,7 +120,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
         <text class="axis-label" x={zero + 5} y="-16">more →</text>
         <line class="zero" x1={zero} x2={zero} y1="-6" y2={height} />
 
-        {#each charted as d (d.fabric)}
+        {#each others as d (d.fabric)}
           {@const v = d[p.key]}
           {@const cy = (row(d.fabric) ?? 0) + row.bandwidth() / 2 + shift}
           {@const dir = Math.sign(v)}
@@ -156,7 +146,7 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
     <g transform="translate({countX},0)">
       <text class="panel-title" x={countW / 2} y="-36" text-anchor="middle">{narrow ? "Norway" : "Seen in Norway"}</text>
       <text class="axis-label" x={countW / 2} y="-16" text-anchor="middle">garments</text>
-      {#each charted as d (d.fabric)}
+      {#each others as d (d.fabric)}
         {@const cy = (row(d.fabric) ?? 0) + row.bandwidth() / 2 + shift}
         <g class="mark" class:dim={hovered && hovered !== d.fabric}>
           <circle cx={narrow ? countW / 2 : rMax + 4} cy={narrow ? cy - 8 : cy} r={r(d.n_norway)} class="count" />
@@ -212,7 +202,6 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" fill="url(#{uid}-hatch)" /></svg><span class="n-worse">Worse</span>
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar better" /></svg><span class="n-better">Better</span>
   <svg class="swatch" width="14" height="14" aria-hidden="true"><rect width="14" height="14" rx="3" class="bar base" /></svg>{baseline.fabric} (dashed line) or within ±{SAME}%.
-
 </p>
 </details>
 <p class="note-text">
@@ -278,7 +267,6 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .mark { transition: opacity 150ms; pointer-events: none; }
   .bars .mark { pointer-events: auto; }
   .mark.dim { opacity: 0.3; }
-  .mark path, .mark circle, .mark text { transition: x 400ms ease, cx 400ms ease, d 400ms ease; }
   .arrow { stroke-width: 1.5; stroke-linejoin: round; }
   .h-worse { fill: var(--worse); stroke: var(--worse); }
   .h-better { fill: var(--better); stroke: var(--better); }
@@ -309,8 +297,6 @@ Hovering any row or bar focuses that fabric everywhere; the tooltip breaks it do
   .tt-head { font-weight: 600; margin-bottom: 4px; }
   .tt-dim { opacity: 0.75; }
   .tt-steps { border-collapse: collapse; margin: 4px 0; width: 100%; }
-  .tt-steps td { padding: 0 0 0 0; opacity: 0.85; }
+  .tt-steps td { padding: 0; opacity: 0.85; }
   .tt-steps td:last-child { text-align: right; padding-left: 12px; }
-
-  @media (prefers-reduced-motion: reduce) { .mark path, .mark circle, .mark text { transition: none; } }
 </style>
