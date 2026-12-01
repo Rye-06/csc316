@@ -41,7 +41,7 @@ npm run validate   # checks the data against every number the story prints
 
 Add `?motion` to the URL to force the animations on when the OS has "reduce motion" turned on.
 
-Rebuild the data (optional: the cleaned files in `public/data/` are committed; needs Python 3):
+Rebuild the data (needs Python 3). This is OPTIONAL as the cleaned files in `public/data/` are committed:
 
 ```
 pip install pandas truststore
