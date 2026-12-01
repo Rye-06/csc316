@@ -1,7 +1,7 @@
 # Data
 
-The cleaned files behind every chart. `scripts/pipeline/build_data.py` builds them from the sources below, so don't
-edit them by hand: re-run the pipeline, then `npm run validate`. How each file is made, every cleaning step and the
+The cleaned files behind every chart. `scripts/pipeline/build_data.py` builds them from the sources below: re-run the pipeline, then `npm run validate`.
+How each file is made, every cleaning step and the
 caveats are in [`scripts/pipeline/README.md`](../../scripts/pipeline/README.md).
 
 ## Sources
