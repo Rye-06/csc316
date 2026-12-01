@@ -25,9 +25,6 @@ sticky bar draws that arc and moves a dot along it as you scroll.
 | Aha | So what? | 8. The receipt | `.../SoWhat.svelte` | Carbonfact, WFN, Norway |
 | Next steps | What can I do? | 9. Wear it longer + checklist | `.../WearItLonger.svelte` | Carbonfact, WFN, Norway, Barnardo's 2015 |
 
-Animations play when a frame scrolls into view and respect the OS "reduce motion" setting; add `?motion` to the URL to
-force them on (e.g. on Windows with "Animation effects" off).
-
 Every number on the page comes from the cleaned data; see `public/data/README.md` (files, columns, every category).
 
 ## Run
