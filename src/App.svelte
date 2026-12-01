@@ -69,7 +69,7 @@
     <!-- Rising insights -->
     <section id="making" class="chapter c1">
       <header class="chapter-head">
-        <p class="num">Rising insights · I · Made</p>
+        <p class="num">Making of a fabric</p>
         <h2><span>The carbon is set in the factory</span></h2>
       </header>
 
