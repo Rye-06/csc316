@@ -112,12 +112,12 @@ Colour is never the only cue: every coloured category also has a label, a mark, 
 have a table of their numbers. Palettes were checked for protanopia and deuteranopia (OKLab ΔE × 100 between simulated
 colours; 8 or more reads as different, 6–8 only with a second cue).
 
-| Frame | Colours | Also shown by | Worst colour-blind ΔE (light / dark) |
+| Frame | Colours | Also shown by |
 | --- | --- | --- | --- |
-| 2 | spinning blue, knitting green, dyeing orange, sewing in the text colour | stacking order, legend, the "sewing" label | 9.2 / 9.4 (neighbours) |
-| 3 | worse red, better green, about the same grey | arrow direction and length, a dot for "same", signed % labels | 6.5 / 8.3 |
-| 4 | garments sold blue, US waste orange, wears green | a name at the end of each line | 9.2 / 9.4 |
-| 5 | reuse green, export orange, recycling blue, other grey | labels, icons (hanger, ship, recycling arrows, dots) | 9.2 / 9.4 |
-| 6 | blends orange, lined violet, hard parts yellow, coated pink, recyclable teal | a mark on each garment (two tones, inner seam, zip, sequins; none if recyclable), the sieve it stays on, labels | 9.7 / 9.5 |
-| 7 | grade 1 to 5: red, orange, grey, teal, blue | wear marks (holes, rip, stain, pilling; none on 5), sorted bands with labels | 12.0 / 8.6 |
-| 9 | CO₂ orange and water blue for text; the shirt and curve shade from red (1 wear) to green (100) | text labels; slice size, the wear count and position on the curve | 24.7 / 26.8 (orange vs blue) |
+| 2 | spinning blue, knitting green, dyeing orange, sewing in the text colour | stacking order, legend, the "sewing" label |(neighbours) |
+| 3 | worse red, better green, about the same grey | arrow direction and length, a dot for "same", signed % labels |
+| 4 | garments sold blue, US waste orange, wears green | a name at the end of each line |
+| 5 | reuse green, export orange, recycling blue, other grey | labels, icons (hanger, ship, recycling arrows, dots) |
+| 6 | blends orange, lined violet, hard parts yellow, coated pink, recyclable teal | a mark on each garment (two tones, inner seam, zip, sequins; none if recyclable), the sieve it stays on, labels |
+| 7 | grade 1 to 5: red, orange, grey, teal, blue | wear marks (holes, rip, stain, pilling; none on 5), sorted bands with labels | 
+| 9 | CO₂ orange and water blue for text; the shirt and curve shade from red (1 wear) to green (100) | text labels; slice size, the wear count and position on the curve | 
