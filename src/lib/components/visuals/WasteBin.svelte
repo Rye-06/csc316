@@ -69,6 +69,9 @@ current position and then sent to its slot on the next frame, so the move still 
   let pointer = $state({ x: 0, y: 0 });
   let overBin = $state(false);
   let missed = $state(false); // the last handful was let go away from the bin
+  // "Tip it all in" was pressed: the rest of the pile is queued for the bin, a handful at a time. Until it has all gone
+  // in, the pile can't be grabbed, tapped or tipped again, so no garment is ever queued twice.
+  let pouring = $state(false);
 
   const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const ms = (t: number) => (reduce ? 0 : t);
@@ -182,9 +185,10 @@ current position and then sent to its slot on the next frame, so the move still 
   // ---------------------------------------------------------------- moving garments
   function grab() { return inPile.slice(0, HANDFUL); }
 
-  /** Send a handful to the next free slots; `toss` first throws it up to the bin's mouth. */
+  /** Send a handful to the next free slots; `toss` first throws it up to the bin's mouth. A garment that already has a
+   *  slot is skipped: giving it a second one would put it past the last slot, in a row floating above the bin. */
   function intoBin(hand: Item[], toss: boolean) {
-    hand.forEach((it, k) => {
+    hand.filter((it) => it.slot < 0).forEach((it, k) => {
       it.slot = nextSlot++;
       const fall = () => {
         it.from = pos(it); it.armed = false; it.phase = "fall";
@@ -211,7 +215,8 @@ current position and then sent to its slot on the next frame, so the move still 
 
   // for readers who want the data fast: tip the rest of the pile in, a handful at a time, without dragging
   function pourRest() {
-    missed = false;
+    if (pouring) return;
+    pouring = true; missed = false;
     const rest = [...inPile];
     for (let i = 0; i < rest.length; i += HANDFUL) {
       const batch = rest.slice(i, i + HANDFUL);
@@ -221,7 +226,7 @@ current position and then sent to its slot on the next frame, so the move still 
 
   function reset() {
     timers.forEach(clearTimeout); timers = [];
-    items = makeItems(); nextSlot = 0; sorted = false; done = false; dragging = false; missed = false;
+    items = makeItems(); nextSlot = 0; sorted = false; done = false; dragging = false; missed = false; pouring = false;
     hover = null; pinned = null;
   }
 
@@ -233,7 +238,7 @@ current position and then sent to its slot on the next frame, so the move still 
 
   // Drag and drop. A short press without movement counts as a tap and tosses the handful in.
   function onDown(e: PointerEvent) {
-    if (!inPile.length) return;
+    if (!inPile.length || pouring) return;
     // capture on the svg, not the pile's hit area: grabbing the last handful removes that element mid-drag
     svgEl.setPointerCapture(e.pointerId);
     pointer = local(e); down = { ...pointer, t: performance.now() };
@@ -257,7 +262,7 @@ current position and then sent to its slot on the next frame, so the move still 
     hand = [];
   }
   function onKey(e: KeyboardEvent) {
-    if ((e.key === "Enter" || e.key === " ") && inPile.length) { e.preventDefault(); missed = false; intoBin(grab(), true); }
+    if ((e.key === "Enter" || e.key === " ") && inPile.length && !pouring) { e.preventDefault(); missed = false; intoBin(grab(), true); }
   }
 
   // ---------------------------------------------------------------- guide: an arrow from the pile to the bin's mouth
@@ -435,7 +440,7 @@ current position and then sent to its slot on the next frame, so the move still 
     </g>
 
     <!-- the pile, and garments in hand or in the air -->
-    {#if pileBox && !sorted}
+    {#if pileBox && !sorted && !pouring}
       <rect class="pile-hit" x={pileBox.x} y={pileBox.y} width={pileBox.w} height={pileBox.h} rx="12"
         role="button" tabindex="0" aria-label="Pile of {inPile.length} garments. Press Enter to drop a handful into the bin."
         onpointerdown={onDown} onkeydown={onKey} />
@@ -452,7 +457,7 @@ current position and then sent to its slot on the next frame, so the move still 
         </g>
       </g>
     {/each}
-    {#if pileBox && !dragging}
+    {#if pileBox && !dragging && !pouring}
       <defs>
         <marker id="{uid}-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
           <path class="guide-head" d="M0,0 L10,5 L0,10 Z" />
@@ -508,7 +513,7 @@ current position and then sent to its slot on the next frame, so the move still 
 <div class="controls">
   {#if done}
     <button onclick={reset}>Empty the bin and try again</button>
-  {:else if inPile.length && !dragging}
+  {:else if inPile.length && !dragging && !pouring}
     <button class="skip" onclick={pourRest}>Skip: tip it all in</button>
   {/if}
   <span class="status" aria-live="polite">{hl ? hlText : done ? "Sorted: looks new at the bottom, beyond repair at the top. Hover or tap a key to pick those garments out."
