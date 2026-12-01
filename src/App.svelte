@@ -122,7 +122,7 @@
     <!-- Aha -->
     <section id="aha" class="chapter c4">
       <header class="chapter-head">
-        <p class="num">Aha · Frame 8</p>
+        <p class="num">Aha moment</p>
         <h2><span>You paid for it before you wore it</span></h2>
       </header>
       <VisCard frame={8} id="f8" question="So what?" title="The footprint is paid before you wear it, and most of what we throw out still works"
