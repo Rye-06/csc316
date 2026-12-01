@@ -54,12 +54,12 @@ of UK women, 2015). Production only: washing is not included.
 </script>
 
 <p class="headline">
-  Going from 1 wear to {ref} cuts the footprint per wear by <strong>{fmtShare(1 - 1 / ref)}</strong>. The biggest gains come first.
+  Wear it {ref} times instead of once, and the footprint per wear drops <strong>{fmtShare(1 - 1 / ref)}</strong>. The first few wears matter most.
 </p>
 <p class="sub">
-  One cotton T-shirt ({fmtInt(facts.tshirt_weight_kg * 1000)} g) carries <strong class="c-co2">{fmtTwo(facts.tshirt_factory_co2_kg)} kg of factory CO₂e</strong>
-  and a <strong class="c-water">{fmtInt(water)} L water footprint</strong> (mostly growing the cotton). Both are fixed before the first wear.
-  Production only: washing is not included, and neither is the carbon of growing the cotton.
+  Before its first wear, a {fmtInt(facts.tshirt_weight_kg * 1000)} g cotton T-shirt already carries <strong class="c-co2">{fmtTwo(facts.tshirt_factory_co2_kg)} kg of factory CO₂e</strong>
+  and a <strong class="c-water">{fmtInt(water)} L water footprint</strong>, mostly from growing the cotton.
+  These production-only figures leave out washing and the carbon from growing that cotton.
 </p>
 
 <div class="wear-tone" style:--wear={green(wears)}>
