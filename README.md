@@ -9,7 +9,7 @@ more and wearing less → where clothes end up → what you can do.
 **Main message:** much of a garment's footprint is fixed before purchase, and most discarded clothes are still wearable,
 so the most effective thing a shopper can do is wear each piece longer.
 
-The page follows the data-storytelling arc (lecture 7): **setting** (the hook) → **rising insights** (one question per
+The page follows the data-storytelling arc: **setting** (the hook) → **rising insights** (one question per
 frame, each answer raising the next question) → **aha** → **next steps**. The
 sticky bar draws that arc and moves a dot along it as you scroll.
 
