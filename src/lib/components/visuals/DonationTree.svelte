@@ -284,11 +284,12 @@ or runs off the card, whatever the font. -->
 <style>
   .stage { position: relative; width: 100%; }
   svg { display: block; overflow: visible; }
-  /* categorical: green stays, orange leaves (the message), blue recycled, grey other */
+  /* categorical: green stays, orange leaves (the message), blue recycled, grey other. Other is the --muted grey, not
+     --faint: in dark mode --faint sat too close to the green under protanopia (ΔE 4.4); --muted passes in both modes */
   .d-local { --c: var(--series-3); }
   .d-export { --c: var(--series-2); }
   .d-recycle { --c: var(--series-1); }
-  .d-other { --c: var(--faint); }
+  .d-other { --c: var(--muted); }
 
   .ribbon { fill: var(--c); opacity: 0; transition: opacity 600ms ease; }
   .ribbon.on { opacity: 0.16; }

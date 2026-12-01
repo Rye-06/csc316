@@ -18,10 +18,12 @@
   --series-2: #eb6834;
   --series-3: #1baf7a;
   /* diverging poles vs a baseline: worse = red, better = green, gray = about the same
-     (red/green pair validated for colour-blind separation: CVD ΔE 8.9 light, 8.4 dark) */
+     (red/green pair validated for colour-blind separation: CVD ΔE 8.9 light, 8.4 dark). The gray is darker than a mid
+     gray (lighter in dark mode) so it can't pass for the green or red under protanopia/deuteranopia: ΔE >= 6.5 light,
+     >= 8.3 dark, and frame 3 draws "same" as a dot, not an arrow, so shape tells them apart too */
   --worse: #e34948;
   --better: #0b9c7d;
-  --same: #898781;
+  --same: #5f5e59;
   --water: #2a78d6;
   --bar: #c3c2b7;
   --bar-focus: #52514e;
@@ -42,14 +44,16 @@
   --grade-4: #21a98f;
   --grade-5: #2659c4;
   --bin: #33433d;
-  /* frame 6: what stops a garment at each recycling check, and green = passes all four. Validated as a set in sieve
+  /* frame 6: what stops a garment at each recycling check, and teal = passes all four. Validated as a set in sieve
      order (dataviz validator, light: CVD ΔE >= 16.3, normal-vision >= 19.6; yellow and magenta sit below 3:1, so every
-     sieve is labelled and each reason also has its own mark) */
+     sieve is labelled and each reason also has its own mark). Recyclable is a teal, not a pure green: a green turned
+     into the same olive as the blends orange under protanopia/deuteranopia (ΔE 3.2); this teal keeps ΔE >= 9.7 from
+     every reason (>= 9.5 in dark) and 4.9:1 on the card for its text */
   --stop-1: #eb6834; /* blends */
   --stop-2: #6250d6; /* lined or padded */
   --stop-3: #eda100; /* hard parts */
   --stop-4: #e87ba4; /* coated or decorated */
-  --recyclable: #008300;
+  --recyclable: #007d70;
   /* Type: one family (--font) everywhere, four sizes and two weights (400, 600) in any one frame.
      label = axes, legends, notes, tooltips, kickers (the smallest text on the page: 14px);
      body = prose, headlines and the nav; title = frame titles; display = big numbers. */
@@ -78,7 +82,7 @@
     --series-3: #199e70;
     --worse: #e66767;
     --better: #13a48b;
-    --same: #898781;
+    --same: #b5b3aa;
     --water: #3987e5;
     --bar: #4a4a46;
     --bar-focus: #c3c2b7;
@@ -96,7 +100,7 @@
     --grade-4: #22b899;
     --grade-5: #5a95f2;
     --bin: #56685f;
-    --stop-1: #d95926; --stop-2: #9085e9; --stop-3: #c98500; --stop-4: #d55181; --recyclable: #0ca30c; /* dark: all checks pass */
+    --stop-1: #d95926; --stop-2: #9085e9; --stop-3: #e0a400; --stop-4: #d55181; --recyclable: #22c0a8; /* dark: CVD ΔE >= 9.5, all pairs */
   }
 }
 :root[data-theme="dark"] {
@@ -116,7 +120,7 @@
   --series-3: #199e70;
   --worse: #e66767;
   --better: #13a48b;
-  --same: #898781;
+  --same: #b5b3aa;
   --water: #3987e5;
   --bar: #4a4a46;
   --bar-focus: #c3c2b7;
@@ -134,7 +138,7 @@
   --grade-4: #22b899;
   --grade-5: #5a95f2;
   --bin: #56685f;
-  --stop-1: #d95926; --stop-2: #9085e9; --stop-3: #c98500; --stop-4: #d55181; --recyclable: #0ca30c;
+  --stop-1: #d95926; --stop-2: #9085e9; --stop-3: #e0a400; --stop-4: #d55181; --recyclable: #22c0a8;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
