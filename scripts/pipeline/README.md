@@ -2,7 +2,7 @@
 
 How every file in `public/data/` is built, cleaned and checked. The short guide to the files themselves (columns and
 every category) is [`public/data/README.md`](../../public/data/README.md). The files are **built from the real
-datasets** by `scripts/pipeline/build_data.py`. Do not edit them by hand.
+datasets** by `scripts/pipeline/build_data.py`.
 
 ```
 python -I scripts/pipeline/fetch_all.py                     # downloads raw data into data/raw/ (git-ignored); or fetch_all.sh
@@ -63,31 +63,4 @@ Needs Python 3 with pandas (`pip install pandas truststore`; truststore lets Pyt
 - **Carbonfact withdrawal.** Carbonfact's current (unreleased) changelog says it found errors in its spinning, knitting
   and textile-assembly datasets, took them offline, and asks users not to use those values from earlier releases until
   the corrected ones are published. Frames 2, 3, 8 and 9 depend on them, so the pipeline is pinned to `v.1.1.0` and the
-  site says so in its sources. Re-run the pipeline against the corrected release when it is out; frame 2's 99% / 1%
-  split and the 1.9 kg receipt may change.
-- `recycling_funnel.csv` and the process book differ (22 vs 19 in 100) because the rule sets differ slightly; the site
-  uses the pipeline's.
-- Carbonfact values are factory steps only (no fibre farming, transport, use or end of life) and use a global energy mix.
-  Frame 3 shows the full chain as computed, vs 100% cotton: polyester 0% CO₂ / −8% water, 65/35 poly-cotton
-  +30% / +25%, 95/5 stretch cotton +2% / 0%. These replace the group's earlier hand-set Sketch 3 figures (polyester
-  −7% / −12%, poly-cotton +31% / +22%, stretch cotton +1% / +1%), which the chain does not reproduce for polyester.
-  The chart draws changes within ±2% as "about the same".
-- Material losses are applied, as Carbonfact's README requires: each step is scaled by the kg of its output that the
-  later steps need (`Input required (kg)`), e.g. 1.15 kg of fabric per kg of sewn T-shirt and 1.09 kg of greige fabric
-  per kg of dyed fabric. This raises the T-shirt from 1.55 to 1.91 kg CO₂e. What happens to the lost material
-  (Carbonfact's optional end-of-life waste flow) is not modelled.
-- T-shirt water uses the global average water footprint of cotton fabric, 9,982 m³ per tonne (Mekonnen & Hoekstra 2011,
-  Table 3), rounded to 10,000 L per kg, times the 140 g shirt: 1,400 L. It mixes rain (54%), rivers and aquifers (33%) and
-  dilution of pollution (13%). It varies with where the cotton grows: 6,000 L/kg for Chinese cotton, 22,500 L/kg for Indian.
-- The 140 g is the median of all 2,536 Norway T-shirts (514 children's, every fibre). Adult T-shirts labelled cotton only
-  have a median of 158 g (958 shirts), which would raise the water and carbon by 13%. The site keeps 140 g and says so.
-- The cotton T-shirt chain uses Carbonfact's woven-yarn spinning value. Its knit-yarn value would give 1.86 kg instead of
-  1.91 kg. Kept until the corrected Carbonfact release is out.
-- Eurostat flags both 2024 values as imputed. Waste statistics moved from NACE Rev. 1.1 to Rev. 2 in reference year 2008,
-  so the 2006–2008 drop may be partly a classification change. Households + factories fell from 3.2 to 1.7 Mt.
-- The recycling funnel counts blank trim and decoration fields as none. Dropping garments with any blank gives 21.0%;
-  treating the 237 inconsistent fibre counts as blends also gives 21.0% (site: 21.6%).
-- `donations.csv` leaves out Myrorna's shops (station 3): it is stock the shops resell themselves (97% "Reuse"), not a
-  sample of donations. Pooling all three stations gives 60 / 32 / 7 / 1 instead of the sorting plant's 49 / 41 / 9 / 1.
-- EU household textile waste partly rises because collection improved: EU countries must collect textiles separately
-  from 2025, so more of it is recorded as textile waste instead of mixed waste.
+  site says so in its sources.
