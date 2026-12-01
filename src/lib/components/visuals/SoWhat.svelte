@@ -8,7 +8,7 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { inview, reducedMotion } from "../../utils/inview";
-  import { fmtInt, fmtTwo, fmtShare } from "../../utils/format";
+  import { fmtInt, fmtTwo } from "../../utils/format";
   import type { Facts } from "../../data/types";
 
   interface Props { facts: Facts }
@@ -82,11 +82,6 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
   </div>
 </div>
 
-<p class="note">
-  Water is mostly for growing the cotton (Mekonnen &amp; Hoekstra 2011). Carbon is factory steps only and provisional
-  (frame 2). Washing and drying add more and aren't counted. {fmtShare(facts.waste_looks_new_share)} of the same
-  textile waste looked new.
-</p>
 
 <style>
   .sowhat { display: grid; gap: 4px; }
@@ -152,7 +147,6 @@ Numbers come from facts.json: the same receipt values as frames 1, 2 and 9 and t
   .band { margin-top: 16px; padding: 14px 16px; border-top: 3px solid var(--worse); background: color-mix(in srgb, var(--worse) 7%, var(--card)); border-radius: 0 0 8px 8px; }
   .band p { margin: 0; }
   .band .so { font-size: var(--t-title); font-weight: 600; color: color-mix(in srgb, var(--worse) 75%, var(--ink)); margin-bottom: 4px; }
-  .note { margin: 12px 0 0; color: var(--faint); font-size: var(--t-label); }
 
   @media (prefers-reduced-motion: reduce) {
     :global(html:not(.motion)) .receipt { transition: none; }

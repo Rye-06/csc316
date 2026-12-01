@@ -458,8 +458,7 @@ is the data. -->
 </div>
 <p class="note">
   Each garment stands for about {fmtInt(facts.recycling_funnel_garments / 100)} of the {fmtInt(facts.recycling_funnel_garments)} Norway
-  garments with fibre and layer counts; shapes show garment types in the same proportions. Which ones fall first is
-  random; how many each check stops is the data. Hover a garment or a question for details.
+  garments with fibre and layer counts. Which ones fall first is random. Hover a garment or a question for details.
 </p>
 
 <p class="today">

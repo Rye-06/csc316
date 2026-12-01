@@ -340,10 +340,6 @@ current position and then sent to its slot on the next frame, so the move still 
   graded garments were still wearable (minor signs of use, or looking new: grades 4–5 of 5), including
   <Locked locked={!done} note={LOCK_NOTE}><strong>{Math.round(facts.waste_looks_new_share * 100)} in 100</strong></Locked> that looked new.
 </p>
-<p class="sub">
-  {N} garments standing in for the {fmtInt(facts.waste_garments_graded)} that researchers hand-graded from Norway's
-  "textile waste, not for reuse" bins.
-</p>
 
 <ul class="legend shapes" aria-label="Garment shapes: hover or tap one to find those garments">
   {#each ORDER as g (g)}
@@ -522,7 +518,6 @@ current position and then sent to its slot on the next frame, so the move still 
 
 <p class="note">
   Each icon stands for about {Math.round(facts.waste_garments_graded / N)} garments. Grades 4–5 of 5 (minor signs of use, or looks new) count as wearable.
-  Percentages use all {fmtInt(facts.waste_garments_graded)} graded garments; icons are rounded.
 </p>
 
 {#if tip}

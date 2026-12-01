@@ -24,7 +24,7 @@ or runs off the card, whatever the font. -->
   // `wrap`: the detail split over two lines, for when the label column has to be narrower
   const LOOK: Record<string, { short: string; detail: string; wrap?: string[]; cls: string }> = {
     "Reuse in Sweden": { short: "sorted for reuse in Sweden", detail: "meant for Swedish second-hand", cls: "d-local" },
-    "Export for reuse": { short: "sorted for export", detail: "meant for reuse abroad; the data stops here", wrap: ["meant for reuse abroad;", "the data stops here"], cls: "d-export" },
+    "Export for reuse": { short: "sorted for export", detail: "sent abroad", cls: "d-export" },
     "Recycling": { short: "sorted for recycling", detail: "meant to become material", cls: "d-recycle" },
     "Other": { short: "other", detail: "repair, remake or energy recovery", cls: "d-other" },
   };
@@ -155,7 +155,7 @@ or runs off the card, whatever the font. -->
   {#if exportG}About <strong>{Math.round(exportG.of100 / 10)} in 10</strong> garments at one Swedish plant are sorted for export.{/if}
   Fewer than half are sorted for reuse in Sweden.
 </p>
-<p class="sub">Follow 100 donated garments through one Swedish sorting plant. Export means reuse abroad.</p>
+<p class="sub">Follow 100 donated garments through one Swedish sorting plant.</p>
 
 <div class="stage" bind:clientWidth={W} use:inview={{ enter: play }}>
   <svg width={W} height={H} viewBox="0 0 {W} {H}" role="img"
@@ -256,7 +256,7 @@ or runs off the card, whatever the font. -->
 
 <div class="controls">
   <button onclick={play}>Replay</button>
-  <span class="src">Each dot is one garment out of 100. Thicker branch = more garments.{#if !L.wide}{" "}Export means reuse abroad; the data does not follow where garments end up.{/if}</span>
+  <span class="src">Each dot is one garment out of 100. Thicker branch = more garments.{#if !L.wide}{" "}The data does not follow where exported garments end up.{/if}</span>
 </div>
 
 {#if tip && tipRow}

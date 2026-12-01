@@ -144,7 +144,7 @@
       </VisCard>
 
       <div class="checklist">
-        <h3>Four moves the data backs</h3>
+        <h3>Four Steps</h3>
         <ul>
           <li><span>✓</span><div><strong>Wear it longer.</strong> {fmtShare(f.waste_wearable_share)} of garments in Norway's “textile waste, not for reuse” stream were wearable (minor signs of use or better). <a href="#f7">Frame 7</a></div></li>
           <li><span>✓</span><div><strong>Buy second-hand first.</strong> Its footprint is already paid. <a href="#aha">Frame 8</a></div></li>
